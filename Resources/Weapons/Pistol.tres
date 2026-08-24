@@ -3,6 +3,10 @@
 [ext_resource type="Script" uid="uid://cbsuqbdb0vl7e" path="res://scripts/WeaponResource.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://baxntfg47kmv3" path="res://assets/icons/pistol.svg" id="2_icon"]
 [ext_resource type="PackedScene" uid="uid://c3m7xvy21qwr1" path="res://prefabs/weapons/blaster_a.tscn" id="3_scene"]
+[ext_resource type="AudioStream" uid="uid://jp5rtabc4iee" path="res://assets/audio/weapons/pistol_fire.wav" id="4_snd"]
+[ext_resource type="AudioStream" uid="uid://bu5pykrtvtxpe" path="res://assets/audio/weapons/reload_start.wav" id="5_rel1"]
+[ext_resource type="AudioStream" uid="uid://ldiy26hpflmq" path="res://assets/audio/weapons/reload_finish.wav" id="6_rel2"]
+[ext_resource type="AudioStream" uid="uid://ckbq3bcui3ite" path="res://assets/audio/weapons/empty_click.wav" id="7_empty"]
 
 [resource]
 script = ExtResource("1_script")
@@ -11,4 +15,9 @@ icon = ExtResource("2_icon")
 weapon_scene = ExtResource("3_scene")
 fire_rate = 0.22
 reload_time = 1.2
+shoot_sound = ExtResource("4_snd")
+reload_start_sound = ExtResource("5_rel1")
+reload_finish_sound = ExtResource("6_rel2")
+empty_click_sound = ExtResource("7_empty")
+muzzle_flash_color = Color(0.99809796, 0.8575627, 0, 1)
 muzzle_offset = Vector3(0, 0.05, -0.35)

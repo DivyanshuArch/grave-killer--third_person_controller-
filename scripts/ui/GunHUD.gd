@@ -2,6 +2,7 @@ class_name GunHUD
 extends Control
 
 @export var weapon_manager: WeaponManager
+@export var hitmarker_sound: AudioStream = preload("res://assets/audio/ui/hitmarker.wav")
 
 # Bottom-right Card Nodes
 @onready var weapon_name_label: Label = find_child("WeaponName", true, false) as Label
@@ -25,8 +26,13 @@ var hitmarker_timer: float = 0.0
 var pickup_banner_timer: float = 0.0
 var reload_pulse_time: float = 0.0
 var is_reloading: bool = false
+var sfx_player: AudioStreamPlayer
 
 func _ready() -> void:
+	sfx_player = AudioStreamPlayer.new()
+	sfx_player.name = "HUD_SFX"
+	add_child(sfx_player)
+
 	if reload_label:
 		reload_label.visible = false
 	if hitmarker:
@@ -58,18 +64,20 @@ func _process(delta: float) -> void:
 	var is_sprinting: bool = false
 
 	if player and "velocity" in player:
-		var speed: float = Vector2(player.velocity.x, player.velocity.z).length()
-		is_moving = speed > 0.5
-		is_sprinting = speed > 6.0
+		var vel: Vector3 = player.velocity
+		var h_speed = Vector2(vel.x, vel.z).length()
+		is_moving = h_speed > 0.5
+		is_sprinting = h_speed > 6.0
 
-	var target_spread: float = base_spread
+	var target_spread = base_spread
 	if is_sprinting:
-		target_spread = 24.0
+		target_spread += 12.0
 	elif is_moving:
-		target_spread = 14.0
+		target_spread += 6.0
 
 	crosshair_spread = lerpf(crosshair_spread, target_spread, 10.0 * delta)
 	if crosshair:
+		crosshair.set("spread_offset", crosshair_spread)
 		crosshair.queue_redraw()
 
 	# Hitmarker fade
@@ -80,17 +88,20 @@ func _process(delta: float) -> void:
 	elif hitmarker and hitmarker.modulate.a > 0.0:
 		hitmarker.modulate.a = 0.0
 
-	# Pickup Notification fade
+	# Reload status pulsing
+	if is_reloading and reload_label:
+		reload_pulse_time += delta * 6.0
+		reload_label.modulate.a = (sin(reload_pulse_time) + 1.0) * 0.4 + 0.2
+
+	# Pickup Notification float & fade
 	if pickup_banner_timer > 0.0:
 		pickup_banner_timer -= delta
 		if pickup_label:
-			pickup_label.modulate.a = clampf(pickup_banner_timer / 0.4, 0.0, 1.0)
-			pickup_label.position.y -= delta * 15.0
-
-	# Reload pulsing
-	if is_reloading and reload_label:
-		reload_pulse_time += delta * 8.0
-		reload_label.modulate.a = 0.5 + 0.5 * sin(reload_pulse_time)
+			pickup_label.position.y -= 15.0 * delta
+			if pickup_banner_timer < 0.5:
+				pickup_label.modulate.a = pickup_banner_timer / 0.5
+	elif pickup_label and pickup_label.modulate.a > 0.0:
+		pickup_label.modulate.a = 0.0
 
 
 func _on_weapon_switched(weapon: WeaponResource) -> void:
@@ -99,34 +110,37 @@ func _on_weapon_switched(weapon: WeaponResource) -> void:
 
 	if weapon_name_label:
 		weapon_name_label.text = weapon.weapon_name.to_upper()
-	if icon_rect:
+	if icon_rect and weapon.icon:
 		icon_rect.texture = weapon.icon
 	if mag_bar:
 		mag_bar.max_value = weapon.magazine_size
 		mag_bar.value = weapon.current_magazine
-	_on_ammo_changed(weapon.current_magazine, weapon.current_reserve_ammo)
-
-
-func _on_ammo_changed(current_mag: int, current_reserve: int) -> void:
 	if mag_ammo_label:
-		mag_ammo_label.text = "%02d" % current_mag
-		# Warning color if low
-		if current_mag <= 3:
-			mag_ammo_label.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
-		else:
-			mag_ammo_label.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0))
-
+		mag_ammo_label.text = "%02d" % weapon.current_magazine
 	if reserve_ammo_label:
-		reserve_ammo_label.text = "/ %d" % current_reserve
+		reserve_ammo_label.text = "/ %03d" % weapon.current_reserve_ammo
 
-	if mag_bar and weapon_manager and weapon_manager.current_weapon:
-		mag_bar.max_value = weapon_manager.current_weapon.magazine_size
-		mag_bar.value = current_mag
+	base_spread = 8.0 + weapon.spread_angle_degrees * 4.0
+	crosshair_spread = base_spread
+
+
+func _on_ammo_changed(mag: int, reserve: int) -> void:
+	if mag_ammo_label:
+		mag_ammo_label.text = "%02d" % mag
+	if reserve_ammo_label:
+		reserve_ammo_label.text = "/ %03d" % reserve
+	if mag_bar:
+		mag_bar.value = mag
 
 
 func _on_weapon_fired(weapon: WeaponResource) -> void:
-	crosshair_spread += 8.0
+	# Add dynamic crosshair bloom on shot
+	var recoil_spread = 6.0
+	if weapon:
+		recoil_spread = 4.0 + (weapon.damage * 0.15)
+	crosshair_spread += recoil_spread
 	if crosshair:
+		crosshair.set("spread_offset", crosshair_spread)
 		crosshair.queue_redraw()
 
 
@@ -147,6 +161,11 @@ func _on_hit_registered(target: Object, damage: float) -> void:
 	hitmarker_timer = 0.15
 	if hitmarker:
 		hitmarker.modulate.a = 1.0
+
+	if hitmarker_sound and sfx_player:
+		sfx_player.stream = hitmarker_sound
+		sfx_player.pitch_scale = randf_range(0.98, 1.06)
+		sfx_player.play()
 
 
 func show_pickup_notification(text: String) -> void:

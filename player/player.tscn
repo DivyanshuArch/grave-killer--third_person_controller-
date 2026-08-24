@@ -9,8 +9,6 @@
 [ext_resource type="Resource" uid="uid://b123pistol001" path="res://Resources/Weapons/Pistol.tres" id="8_rgyib"]
 [ext_resource type="Resource" uid="uid://b123rifle001" path="res://Resources/Weapons/Rifle.tres" id="9_rifle"]
 [ext_resource type="Resource" uid="uid://c3yqmt1oemvnk" path="res://Resources/Weapons/Shotgun.tres" id="10_shotgun"]
-[ext_resource type="Resource" uid="uid://b123heavy001" path="res://Resources/Weapons/HeavyCannon.tres" id="11_heavy"]
-[ext_resource type="Resource" uid="uid://b123sniper001" path="res://Resources/Weapons/Sniper.tres" id="12_sniper"]
 [ext_resource type="PackedScene" uid="uid://bgunhud00123" path="res://prefabs/ui/GunHUD.tscn" id="13_gunhud"]
 [ext_resource type="PackedScene" uid="uid://cwheel00123" path="res://prefabs/ui/WeaponWheel.tscn" id="14_weaponwheel"]
 
@@ -2889,7 +2887,7 @@ transform = Transform3D(0.99999994, 0, 0, 0, 1, 0, 0, 0, 0.99999994, 0, 0.223982
 mesh = SubResource("ArrayMesh_imgjm")
 
 [node name="arm-right" type="MeshInstance3D" parent="character-keeper2/character-keeper/root/torso" unique_id=1506773917]
-transform = Transform3D(0.7071067, -0.7071067, 0, 0.7071067, 0.7071067, 0, 0, 0, 1, -0.125, 0.15, 0.0024999976)
+transform = Transform3D(0.4999999, 0, 0.86602545, 0, 0.9999999, 0, -0.8660253, 0, 0.49999997, -0.125, 0.15, 0.0024999976)
 mesh = SubResource("ArrayMesh_nugfn")
 
 [node name="HandMarker" type="Marker3D" parent="character-keeper2/character-keeper/root/torso/arm-right" unique_id=1506773999]
@@ -2943,7 +2941,7 @@ shape = SubResource("CapsuleShape3D_rl68b")
 
 [node name="WeaponManager" type="Node3D" parent="." unique_id=706183846 node_paths=PackedStringArray("camera", "hand_marker")]
 script = ExtResource("4_weapon")
-inventory = Array[ExtResource("6_yllr7")]([ExtResource("8_rgyib"), ExtResource("9_rifle"), ExtResource("10_shotgun"), ExtResource("11_heavy"), ExtResource("12_sniper")])
+inventory = Array[ExtResource("6_yllr7")]([ExtResource("8_rgyib"), ExtResource("9_rifle"), ExtResource("10_shotgun")])
 current_weapon = ExtResource("8_rgyib")
 camera = NodePath("../CameraRig/Camera3D")
 hand_marker = NodePath("../character-keeper2/character-keeper/root/torso/arm-right/HandMarker")

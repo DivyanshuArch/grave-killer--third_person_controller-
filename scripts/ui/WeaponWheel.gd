@@ -9,10 +9,15 @@ signal weapon_selected(index: int)
 @export var slow_motion_timescale: float = 0.15
 @export var transition_speed: float = 12.0
 
+@export var open_sound: AudioStream = preload("res://assets/audio/ui/wheel_open.wav")
+@export var close_sound: AudioStream = preload("res://assets/audio/ui/wheel_close.wav")
+@export var hover_sound: AudioStream = preload("res://assets/audio/ui/wheel_hover.wav")
+
 var is_open: bool = false
 var selected_index: int = 0
 var previous_selected_index: int = -1
 var current_anim_alpha: float = 0.0
+var sfx_player: AudioStreamPlayer
 
 @onready var center_info_panel: Control = $CenterPanel if has_node("CenterPanel") else null
 @onready var title_label: Label = $CenterPanel/WeaponTitle if has_node("CenterPanel/WeaponTitle") else null
@@ -26,6 +31,11 @@ func _ready() -> void:
 	modulate.a = 0.0
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
+	sfx_player = AudioStreamPlayer.new()
+	sfx_player.name = "Wheel_SFX"
+	sfx_player.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(sfx_player)
+
 
 func open_wheel() -> void:
 	if is_open:
@@ -36,6 +46,13 @@ func open_wheel() -> void:
 	Engine.time_scale = slow_motion_timescale
 	if weapon_manager:
 		selected_index = weapon_manager.current_weapon_index
+		previous_selected_index = selected_index
+
+	if open_sound and sfx_player:
+		sfx_player.stream = open_sound
+		sfx_player.pitch_scale = 1.0
+		sfx_player.play()
+
 	queue_redraw()
 
 
@@ -45,6 +62,12 @@ func close_wheel() -> void:
 	is_open = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	Engine.time_scale = 1.0
+
+	if close_sound and sfx_player:
+		sfx_player.stream = close_sound
+		sfx_player.pitch_scale = 1.0
+		sfx_player.play()
+
 	if weapon_manager and selected_index >= 0 and selected_index < weapon_manager.inventory.size():
 		weapon_manager.equip_weapon(selected_index)
 		weapon_selected.emit(selected_index)
@@ -87,6 +110,10 @@ func _process(delta: float) -> void:
 		var new_idx: int = int(floor(angle / segment_angle)) % count
 		if new_idx != selected_index:
 			selected_index = new_idx
+			if hover_sound and sfx_player:
+				sfx_player.stream = hover_sound
+				sfx_player.pitch_scale = randf_range(0.95, 1.05)
+				sfx_player.play()
 			queue_redraw()
 
 	update_center_panel()
@@ -113,76 +140,63 @@ func update_center_panel() -> void:
 	if damage_bar:
 		damage_bar.value = weapon.damage
 	if fire_rate_bar:
-		fire_rate_bar.value = remap(weapon.fire_rate, 0.05, 1.2, 100.0, 10.0)
+		fire_rate_bar.value = 1.0 - clampf(weapon.fire_rate / 1.5, 0.0, 1.0)
 
 
 func _draw() -> void:
-	if not is_open or not weapon_manager or weapon_manager.inventory.is_empty():
+	if not is_open or not weapon_manager:
 		return
 
 	var count: int = weapon_manager.inventory.size()
+	if count == 0:
+		return
+
 	var center: Vector2 = size / 2.0
 	var segment_angle: float = TAU / float(count)
-	var angle_offset: float = -PI / 2.0 # Start from top
-
-	# Draw background dim circle
-	draw_circle(center, wheel_radius_outer + 25.0, Color(0.02, 0.04, 0.07, 0.75))
+	var start_offset: float = -PI / 2.0 - (segment_angle / 2.0)
 
 	for i in range(count):
-		var start_rad: float = angle_offset + float(i) * segment_angle
-		var end_rad: float = start_rad + segment_angle
 		var is_selected: bool = (i == selected_index)
+		var seg_start: float = start_offset + (i * segment_angle)
+		var seg_end: float = seg_start + segment_angle
 
-		# Draw segment arc
-		var base_color: Color = Color(0.08, 0.65, 0.95, 0.9) if is_selected else Color(0.12, 0.16, 0.22, 0.75)
-		var border_color: Color = Color(0.3, 0.9, 1.0, 1.0) if is_selected else Color(0.3, 0.35, 0.45, 0.6)
-		var r_outer: float = (wheel_radius_outer + 8.0) if is_selected else wheel_radius_outer
-		var r_inner: float = wheel_radius_inner
+		# Slice background color
+		var bg_color: Color = Color(0.08, 0.08, 0.12, 0.85)
+		if is_selected:
+			bg_color = Color(0.95, 0.65, 0.1, 0.9)
 
-		draw_arc_segment(center, r_inner, r_outer, start_rad + 0.02, end_rad - 0.02, base_color, border_color, is_selected)
+		# Draw donut segment arc
+		draw_donut_segment(center, wheel_radius_inner, wheel_radius_outer, seg_start, seg_end, bg_color)
 
-		# Draw weapon icon and text at slice mid point
-		var mid_angle: float = start_rad + segment_angle / 2.0
-		var mid_radius: float = (r_inner + r_outer) / 2.0
-		var item_pos: Vector2 = center + Vector2(cos(mid_angle), sin(mid_angle)) * mid_radius
+		# Draw separator line
+		var sep_dir: Vector2 = Vector2(cos(seg_start), sin(seg_start))
+		draw_line(center + sep_dir * wheel_radius_inner, center + sep_dir * wheel_radius_outer, Color(1, 1, 1, 0.2), 2.0)
+
+		# Draw Weapon Icon in segment center
+		var mid_angle: float = seg_start + (segment_angle / 2.0)
+		var icon_dist: float = (wheel_radius_inner + wheel_radius_outer) / 2.0
+		var icon_pos: Vector2 = center + Vector2(cos(mid_angle), sin(mid_angle)) * icon_dist
 
 		var weapon: WeaponResource = weapon_manager.inventory[i]
-		if weapon:
-			if weapon.icon:
-				var icon_size: Vector2 = Vector2(48, 48) if not is_selected else Vector2(56, 56)
-				var icon_rect_pos: Rect2 = Rect2(item_pos - icon_size / 2.0, icon_size)
-				var icon_color: Color = Color.WHITE if is_selected else Color(0.75, 0.8, 0.85, 0.85)
-				draw_texture_rect(weapon.icon, icon_rect_pos, false, icon_color)
-
-			var font := ThemeDB.fallback_font
-			var font_size: int = 14 if not is_selected else 16
-			var ammo_str: String = "%d" % weapon.current_magazine
-			var text_pos: Vector2 = item_pos + Vector2(-15, 30)
-			draw_string(font, text_pos, ammo_str, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size, Color.WHITE if is_selected else Color(0.7, 0.75, 0.8))
-
-	# Draw inner core ring
-	draw_circle(center, wheel_radius_inner - 2.0, Color(0.04, 0.06, 0.1, 0.95))
-	draw_arc(center, wheel_radius_inner - 2.0, 0, TAU, 64, Color(0.2, 0.8, 1.0, 0.8), 2.5)
+		if weapon and weapon.icon:
+			var icon_size: Vector2 = Vector2(56, 56)
+			var icon_rect_pos: Rect2 = Rect2(icon_pos - icon_size / 2.0, icon_size)
+			var icon_tint: Color = Color(1, 1, 1, 1) if is_selected else Color(0.8, 0.8, 0.8, 0.7)
+			draw_texture_rect(weapon.icon, icon_rect_pos, false, icon_tint)
 
 
-func draw_arc_segment(center: Vector2, inner_r: float, outer_r: float, start_a: float, end_a: float, fill_color: Color, outline_color: Color, is_highlighted: bool) -> void:
-	var points := PackedVector2Array()
-	var steps: int = 24
-	
-	# Outer edge
-	for step in range(steps + 1):
-		var a: float = lerpf(start_a, end_a, float(step) / float(steps))
-		points.append(center + Vector2(cos(a), sin(a)) * outer_r)
+func draw_donut_segment(center: Vector2, r_in: float, r_out: float, start_a: float, end_a: float, color: Color) -> void:
+	var points_count: int = 16
+	var outer_pts: PackedVector2Array = []
+	var inner_pts: PackedVector2Array = []
 
-	# Inner edge
-	for step in range(steps, -1, -1):
-		var a: float = lerpf(start_a, end_a, float(step) / float(steps))
-		points.append(center + Vector2(cos(a), sin(a)) * inner_r)
+	for j in range(points_count + 1):
+		var t: float = float(j) / float(points_count)
+		var a: float = lerpf(start_a, end_a, t)
+		outer_pts.append(center + Vector2(cos(a), sin(a)) * r_out)
+		inner_pts.append(center + Vector2(cos(a), sin(a)) * r_in)
 
-	draw_polygon(points, [fill_color])
-
-	# Draw border line
-	for j in range(points.size()):
-		var p1 := points[j]
-		var p2 := points[(j + 1) % points.size()]
-		draw_line(p1, p2, outline_color, 2.0 if not is_highlighted else 3.5)
+	inner_pts.reverse()
+	var poly: PackedVector2Array = outer_pts
+	poly.append_array(inner_pts)
+	draw_colored_polygon(poly, color)

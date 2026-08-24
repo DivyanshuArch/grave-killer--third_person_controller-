@@ -7,10 +7,19 @@ extends Node3D
 var elapsed: float = 0.0
 @onready var decal: Decal = $Decal if has_node("Decal") else null
 
-func _ready() -> void:
-	# Randomize decal rotation along normal axis for natural variation
+func trigger(pos: Vector3, normal: Vector3) -> void:
+	global_position = pos
+	if normal != Vector3.ZERO:
+		if abs(normal.dot(Vector3.UP)) < 0.99:
+			look_at(pos + normal, Vector3.UP)
+		elif normal.dot(Vector3.UP) >= 0.99:
+			rotation_degrees = Vector3(-90, 0, 0)
+		elif normal.dot(Vector3.DOWN) >= 0.99:
+			rotation_degrees = Vector3(90, 0, 0)
+	
 	if decal:
 		decal.rotate_y(randf_range(0.0, TAU))
+
 
 func _process(delta: float) -> void:
 	elapsed += delta

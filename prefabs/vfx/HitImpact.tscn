@@ -21,6 +21,7 @@ amount = 16
 lifetime = 0.4
 one_shot = true
 explosiveness = 0.95
+local_coords = true
 mesh = SubResource("BoxMesh_sparks")
 direction = Vector3(0, 0, -1)
 spread = 60.0

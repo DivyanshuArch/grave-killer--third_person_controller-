@@ -10,6 +10,16 @@ extends CharacterBody3D
 @export var rotation_speed: float = 14.0
 @export var gravity: float = 9.8
 
+@export_group("Audio & SFX")
+@export var footstep_sounds: Array[AudioStream] = [
+	preload("res://assets/audio/player/footstep_1.wav"),
+	preload("res://assets/audio/player/footstep_2.wav"),
+	preload("res://assets/audio/player/footstep_3.wav")
+]
+@export var jump_sound: AudioStream = preload("res://assets/audio/player/jump.wav")
+@export var land_sound: AudioStream = preload("res://assets/audio/player/land.wav")
+@export var step_distance: float = 2.4
+
 @export_group("Camera Controls & Inversion")
 @export var invert_mouse_x: bool = false
 @export var invert_mouse_y: bool = false
@@ -65,6 +75,11 @@ var bob_time: float = 0.0
 var noise: FastNoiseLite = FastNoiseLite.new()
 var noise_sample: float = 0.0
 
+# Footstep Tracking
+var distance_traveled: float = 0.0
+var footstep_player: AudioStreamPlayer3D
+var movement_sfx_player: AudioStreamPlayer3D
+
 # AnimationTree & State Machine Playbacks
 var anim_tree: AnimationTree
 var playback_loco: AnimationNodeStateMachinePlayback
@@ -82,6 +97,19 @@ func _ready() -> void:
 	camera.rotation.z = 0.0
 	camera.fov = default_fov
 	cam_pitch = deg_to_rad(normal_cam_pitch_deg)
+
+	# Audio Players Setup
+	footstep_player = AudioStreamPlayer3D.new()
+	footstep_player.name = "FootstepPlayer3D"
+	footstep_player.max_distance = 25.0
+	footstep_player.unit_size = 5.0
+	add_child(footstep_player)
+
+	movement_sfx_player = AudioStreamPlayer3D.new()
+	movement_sfx_player.name = "MovementSFXPlayer3D"
+	movement_sfx_player.max_distance = 35.0
+	movement_sfx_player.unit_size = 8.0
+	add_child(movement_sfx_player)
 
 	# FastNoiseLite configuration for screen shake
 	noise.seed = randi()
@@ -223,6 +251,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		velocity.y = jump_velocity
 		add_trauma(jump_trauma)
 
+		# Play Jump SFX
+		if jump_sound and movement_sfx_player:
+			movement_sfx_player.stream = jump_sound
+			movement_sfx_player.pitch_scale = randf_range(0.95, 1.05)
+			movement_sfx_player.play()
+
 	if event.is_action_pressed("reload") and weapon_manager:
 		weapon_manager.start_reload()
 
@@ -257,11 +291,16 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 
-	# Landing Impact Calculation
+	# Landing Impact & SFX Calculation
 	if not was_on_floor and is_on_floor():
 		var impact_speed: float = abs(previous_y_velocity)
 		var landing_trauma: float = clampf(float(remap(impact_speed, 2.0, 15.0, 0.15, 0.8)), 0.1, 0.8)
 		add_trauma(landing_trauma)
+
+		if land_sound and movement_sfx_player and impact_speed > 2.5:
+			movement_sfx_player.stream = land_sound
+			movement_sfx_player.pitch_scale = randf_range(0.9, 1.1)
+			movement_sfx_player.play()
 
 	was_on_floor = is_on_floor()
 	previous_y_velocity = velocity.y
@@ -305,9 +344,30 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
+	# Footsteps Audio Cadence
+	var horizontal_speed: float = Vector2(velocity.x, velocity.z).length()
+	if is_on_floor() and horizontal_speed > 0.5:
+		distance_traveled += horizontal_speed * delta
+		var current_step_dist = step_distance * (0.85 if is_sprinting else 1.0)
+		if distance_traveled >= current_step_dist:
+			distance_traveled = 0.0
+			play_footstep_sound()
+	else:
+		distance_traveled = 0.0
+
 	# Update animation tree states
 	update_animation_tree(delta, move_direction, is_sprinting)
 	process_camera_juice(delta, move_direction, is_sprinting)
+
+
+func play_footstep_sound() -> void:
+	if footstep_sounds.is_empty() or not footstep_player:
+		return
+	var rand_snd: AudioStream = footstep_sounds.pick_random()
+	if rand_snd:
+		footstep_player.stream = rand_snd
+		footstep_player.pitch_scale = randf_range(0.92, 1.08)
+		footstep_player.play()
 
 
 func _process(delta: float) -> void:

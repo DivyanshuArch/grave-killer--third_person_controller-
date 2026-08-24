@@ -38,14 +38,14 @@ data = PackedVector3Array(0.0416, 0, -0.0656, 0.069299996, 0.0378, -0.0933, 0, 0
 environment = SubResource("Environment_o2b45")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=575861725]
-transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 1.5864038, 0)
 shadow_enabled = true
 
 [node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=598997750]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 12.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 13.455566)
 material_override = SubResource("StandardMaterial3D_rl68b")
 use_collision = true
-size = Vector3(34, 1, 26)
+size = Vector3(34, 1, 24.088867)
 
 [node name="CSGBox3D6" type="CSGBox3D" parent="." unique_id=491632444]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.5, 1, 9)
@@ -96,22 +96,22 @@ use_collision = true
 size = Vector3(34, 1, 26)
 
 [node name="CSGBox3D3" type="CSGBox3D" parent="." unique_id=1525486250]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, -4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0, -3)
 material_override = SubResource("StandardMaterial3D_rl68b")
 use_collision = true
-size = Vector3(4, 1, 7)
+size = Vector3(9, 1, 9)
+
+[node name="CSGBox3D5" type="CSGBox3D" parent="." unique_id=847285239]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -3)
+material_override = SubResource("StandardMaterial3D_rl68b")
+use_collision = true
+size = Vector3(9, 1, 9)
 
 [node name="CSGBox3D4" type="CSGBox3D" parent="." unique_id=102247102]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0, -4)
+transform = Transform3D(0.90417576, 0.4271606, 0, -0.4271606, 0.90417576, 0, 0, 0, 1, -0.9122455, -3.1455865, -3)
 material_override = SubResource("StandardMaterial3D_rl68b")
 use_collision = true
-size = Vector3(4, 1, 7)
-
-[node name="CSGBox3D5" type="CSGBox3D" parent="." unique_id=869280913]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0, -4)
-material_override = SubResource("StandardMaterial3D_rl68b")
-use_collision = true
-size = Vector3(4, 1, 7)
+size = Vector3(15, 1, 9)
 
 [node name="Player" parent="." unique_id=1983697642 instance=ExtResource("2_let7e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6266894, 0.5, 17.665958)

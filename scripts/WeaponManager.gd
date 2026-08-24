@@ -19,11 +19,18 @@ signal hit_registered(target: Object, damage: float)
 @export var hit_impact_prefab: PackedScene = preload("res://prefabs/vfx/HitImpact.tscn")
 @export var bullet_hole_prefab: PackedScene = preload("res://prefabs/vfx/BulletHole.tscn")
 
+@export var switch_sound: AudioStream = preload("res://assets/audio/weapons/weapon_switch.wav")
+
 var is_reloading: bool = false
 var reload_timer: Timer
 var fire_timer: Timer
 var equipped_model_instance: Node3D = null
 var muzzle_marker: Marker3D = null
+
+# Audio Players
+var shoot_audio_player: AudioStreamPlayer3D
+var reload_audio_player: AudioStreamPlayer3D
+var sfx_audio_player: AudioStreamPlayer
 
 # Raycast Node References
 var camera_raycast: RayCast3D = null
@@ -43,6 +50,22 @@ func _ready() -> void:
 	reload_timer.one_shot = true
 	reload_timer.timeout.connect(_on_reload_timer_timeout)
 	add_child(reload_timer)
+
+	# Audio Setup
+	shoot_audio_player = AudioStreamPlayer3D.new()
+	shoot_audio_player.name = "ShootAudioPlayer3D"
+	shoot_audio_player.max_distance = 50.0
+	shoot_audio_player.unit_size = 10.0
+	add_child(shoot_audio_player)
+
+	reload_audio_player = AudioStreamPlayer3D.new()
+	reload_audio_player.name = "ReloadAudioPlayer3D"
+	reload_audio_player.max_distance = 25.0
+	add_child(reload_audio_player)
+
+	sfx_audio_player = AudioStreamPlayer.new()
+	sfx_audio_player.name = "SFXAudioPlayer"
+	add_child(sfx_audio_player)
 
 	# Locate hand marker if not assigned
 	if not hand_marker:
@@ -69,10 +92,10 @@ func _ready() -> void:
 		current_weapon = inventory[0]
 
 	if not inventory.is_empty():
-		equip_weapon(current_weapon_index)
+		equip_weapon(current_weapon_index, false)
 
 
-func equip_weapon(index: int) -> void:
+func equip_weapon(index: int, play_sound: bool = true) -> void:
 	if inventory.is_empty():
 		return
 
@@ -83,6 +106,8 @@ func equip_weapon(index: int) -> void:
 	if is_reloading:
 		is_reloading = false
 		reload_timer.stop()
+		if reload_audio_player.playing:
+			reload_audio_player.stop()
 
 	current_weapon_index = index
 	current_weapon = inventory[index]
@@ -109,6 +134,12 @@ func equip_weapon(index: int) -> void:
 	if hand_marker:
 		hand_raycast = hand_marker.find_child("RayCast3D", true, false) as RayCast3D
 
+	# Play Switch Sound
+	if play_sound and switch_sound:
+		sfx_audio_player.stream = switch_sound
+		sfx_audio_player.pitch_scale = randf_range(0.95, 1.05)
+		sfx_audio_player.play()
+
 	weapon_switched.emit(current_weapon)
 	ammo_changed.emit(current_weapon.current_magazine, current_weapon.current_reserve_ammo)
 
@@ -118,7 +149,6 @@ func find_muzzle_marker_in_gun() -> void:
 		muzzle_marker = null
 		return
 
-	# Look for Marker3D node by common names or first Marker3D child
 	var found = equipped_model_instance.find_child("MuzzleMarker", true, false)
 	if not found:
 		found = equipped_model_instance.find_child("Muzzle", true, false)
@@ -162,6 +192,12 @@ func handle_shoot_input() -> void:
 			if fire_timer.is_stopped():
 				shoot()
 		else:
+			# Play empty magazine click
+			if Input.is_action_just_pressed("shoot") and current_weapon.empty_click_sound:
+				sfx_audio_player.stream = current_weapon.empty_click_sound
+				sfx_audio_player.pitch_scale = randf_range(0.95, 1.05)
+				sfx_audio_player.play()
+
 			if current_weapon.can_reload():
 				start_reload()
 
@@ -179,6 +215,13 @@ func start_reload() -> void:
 
 	is_reloading = true
 	reload_timer.start(current_weapon.reload_time)
+
+	# Play Reload Start SFX
+	if current_weapon.reload_start_sound:
+		reload_audio_player.stream = current_weapon.reload_start_sound
+		reload_audio_player.pitch_scale = randf_range(0.97, 1.03)
+		reload_audio_player.play()
+
 	reload_started.emit(current_weapon.reload_time)
 
 
@@ -186,6 +229,13 @@ func _on_reload_timer_timeout() -> void:
 	is_reloading = false
 	if current_weapon:
 		current_weapon.reload()
+
+		# Play Reload Finish SFX
+		if current_weapon.reload_finish_sound:
+			reload_audio_player.stream = current_weapon.reload_finish_sound
+			reload_audio_player.pitch_scale = randf_range(0.97, 1.03)
+			reload_audio_player.play()
+
 		ammo_changed.emit(current_weapon.current_magazine, current_weapon.current_reserve_ammo)
 	reload_completed.emit()
 
@@ -194,7 +244,6 @@ func get_muzzle_global_position() -> Vector3:
 	if is_instance_valid(muzzle_marker):
 		return muzzle_marker.global_position
 	elif is_instance_valid(equipped_model_instance):
-		# Re-check for Marker3D dynamically if not yet found
 		find_muzzle_marker_in_gun()
 		if is_instance_valid(muzzle_marker):
 			return muzzle_marker.global_position
@@ -218,6 +267,13 @@ func shoot() -> void:
 	fire_timer.start(current_weapon.fire_rate)
 	ammo_changed.emit(current_weapon.current_magazine, current_weapon.current_reserve_ammo)
 	weapon_fired.emit(current_weapon)
+
+	# Play Weapon Shoot Audio
+	if current_weapon.shoot_sound:
+		shoot_audio_player.global_position = get_muzzle_global_position()
+		shoot_audio_player.stream = current_weapon.shoot_sound
+		shoot_audio_player.pitch_scale = randf_range(0.96, 1.04)
+		shoot_audio_player.play()
 
 	# Spawn Muzzle Flash
 	spawn_muzzle_flash()
@@ -259,7 +315,6 @@ func shoot() -> void:
 			cam_collider = camera_raycast.get_collider()
 	
 	if not cam_has_hit:
-		# Fallback direct physics ray from screen center
 		var viewport_size := get_viewport().get_visible_rect().size
 		var screen_center := viewport_size / 2.0
 		var ray_origin := active_camera.project_ray_origin(screen_center)
@@ -290,7 +345,6 @@ func shoot() -> void:
 		var gun_ray_dir := (target_point - muzzle_pos).normalized()
 		var gun_ray_end := muzzle_pos + gun_ray_dir * max_range
 
-		# Perform physics query from gun barrel
 		var gun_query := PhysicsRayQueryParameters3D.create(muzzle_pos, gun_ray_end, collision_mask)
 		gun_query.exclude = exclude_rids
 		var gun_hit := space_state.intersect_ray(gun_query)
@@ -356,16 +410,22 @@ func spawn_impact_and_decal(pos: Vector3, normal: Vector3) -> void:
 		var hole_inst = bullet_hole_prefab.instantiate() as Node3D
 		if hole_inst:
 			get_tree().root.add_child(hole_inst)
-			hole_inst.global_position = pos
-			align_node_to_surface_normal(hole_inst, pos, normal)
+			if hole_inst.has_method("trigger"):
+				hole_inst.trigger(pos, normal)
+			else:
+				hole_inst.global_position = pos
+				align_node_to_surface_normal(hole_inst, pos, normal)
 
 	# 2. Spawn Hit Impact Sparks at the EXACT same position and orientation
 	if hit_impact_prefab:
 		var impact_inst = hit_impact_prefab.instantiate() as Node3D
 		if impact_inst:
 			get_tree().root.add_child(impact_inst)
-			impact_inst.global_position = pos + normal * 0.01
-			align_node_to_surface_normal(impact_inst, pos, normal)
+			if impact_inst.has_method("trigger"):
+				impact_inst.trigger(pos + normal * 0.01, normal)
+			else:
+				impact_inst.global_position = pos + normal * 0.01
+				align_node_to_surface_normal(impact_inst, pos, normal)
 
 
 func add_ammo_to_weapon(w_name: String, amount: int) -> int:

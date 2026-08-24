@@ -24,6 +24,12 @@ extends Resource
 @export var current_reserve_ammo: int = 60
 @export var reload_time: float = 1.5
 
+@export_group("Audio & SFX")
+@export var shoot_sound: AudioStream
+@export var reload_start_sound: AudioStream
+@export var reload_finish_sound: AudioStream
+@export var empty_click_sound: AudioStream
+
 @export_group("Juice & Effects")
 @export var shoot_animation: String = "holding-right-shoot"
 @export var shake_intensity: float = 0.25 # Recoil trauma (0.1 - 0.7)
@@ -58,6 +64,6 @@ func reload() -> int:
 
 func add_ammo(amount: int) -> int:
 	var space: int = max_reserve_ammo - current_reserve_ammo
-	var added: int = mini(amount, space)
-	current_reserve_ammo += added
-	return added
+	var to_add: int = mini(amount, space)
+	current_reserve_ammo += to_add
+	return to_add

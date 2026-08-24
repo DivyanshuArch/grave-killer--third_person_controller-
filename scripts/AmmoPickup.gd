@@ -7,6 +7,7 @@ extends Area3D
 @export var rotation_speed: float = 2.5
 @export var bob_amplitude: float = 0.08
 @export var bob_frequency: float = 3.0
+@export var pickup_sound: AudioStream = preload("res://assets/audio/ui/pickup_ammo.wav")
 
 var initial_y: float = 0.0
 var time_passed: float = 0.0
@@ -70,6 +71,17 @@ func _try_collect(node: Node3D) -> void:
 	if added > 0:
 		is_collected = true
 		
+		# Play Pickup Chime
+		if pickup_sound:
+			var audio := AudioStreamPlayer3D.new()
+			audio.stream = pickup_sound
+			audio.max_distance = 30.0
+			audio.unit_size = 8.0
+			get_tree().root.add_child(audio)
+			audio.global_position = global_position
+			audio.play()
+			audio.finished.connect(audio.queue_free)
+
 		# Notify HUD if present
 		var root_player = weapon_manager.get_parent()
 		if root_player:
