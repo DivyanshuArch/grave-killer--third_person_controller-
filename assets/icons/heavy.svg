@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="heavy_grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <!-- Heavy Cannon Body -->
+  <path d="M 20 48 L 48 46 L 56 36 L 82 36 L 86 46 L 102 46 L 102 68 L 76 70 L 68 84 L 56 100 L 44 98 L 52 74 L 20 74 Z" fill="url(#heavy_grad)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Top Handle -->
+  <path d="M 54 36 L 54 26 L 84 26 L 84 36" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/>
+  <!-- Massive Muzzle / Drum -->
+  <rect x="98" y="44" width="22" height="26" rx="4" fill="#a855f7" stroke="#0f172a" stroke-width="3"/>
+  <circle cx="68" cy="58" r="10" fill="#a855f7" stroke="#0f172a" stroke-width="2"/>
+</svg>

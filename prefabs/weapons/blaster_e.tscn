@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cx6m1q2w3e4r6"]
+
+[ext_resource type="PackedScene" uid="uid://sjtermwggrgs" path="res://assets/kenney_blaster-kit_2.1/Models/GLB format/blaster-e.glb" id="1_blaster_e"]
+
+[node name="BlasterE" unique_id=1704572111 instance=ExtResource("1_blaster_e")]
+
+[node name="blaster-e" parent="." index="0" unique_id=193784801]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.053920686, -0.99501246)
+
+[node name="Marker3D" type="Marker3D" parent="." index="1" unique_id=1489012128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02976659, 0.08879417, -1.0438192)

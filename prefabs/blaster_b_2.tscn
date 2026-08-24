@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://fxhbfw6nvehf"]
+
+[ext_resource type="PackedScene" uid="uid://dhti5mxg63w17" path="res://assets/kenney_blaster-kit_2.1/Models/GLB format/blaster-b.glb" id="1_2pjvx"]
+
+[node name="blaster-b2" unique_id=624246193 instance=ExtResource("1_2pjvx")]

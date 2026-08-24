@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3 uid="uid://b123rifle001"]
+
+[ext_resource type="Script" uid="uid://cbsuqbdb0vl7e" path="res://scripts/WeaponResource.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://uenekoyxjywi" path="res://assets/icons/rifle.svg" id="2_icon"]
+[ext_resource type="PackedScene" uid="uid://cx6m1q2w3e4r5" path="res://prefabs/weapons/blaster_d.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_name = "Pulse Rifle"
+icon = ExtResource("2_icon")
+weapon_scene = ExtResource("3_scene")
+damage = 18.0
+fire_rate = 0.11
+range_distance = 75.0
+is_automatic = true
+spread_angle_degrees = 0.8
+magazine_size = 30
+max_reserve_ammo = 180
+current_magazine = 30
+current_reserve_ammo = 120
+reload_time = 1.8
+shake_intensity = 0.28
+muzzle_flash_color = Color(1, 0.8509804, 0.3019608, 1)
+muzzle_offset = Vector3(0, 0.13, -0.373)

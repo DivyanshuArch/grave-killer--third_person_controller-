@@ -1,0 +1,391 @@
+class_name WeaponManager
+extends Node3D
+
+signal weapon_fired(weapon: WeaponResource)
+signal weapon_switched(weapon: WeaponResource)
+signal ammo_changed(current_magazine: int, current_reserve_ammo: int)
+signal reload_started(duration: float)
+signal reload_completed()
+signal hit_registered(target: Object, damage: float)
+
+@export var inventory: Array[WeaponResource] = []
+@export var current_weapon_index: int = 0
+@export var current_weapon: WeaponResource
+@export var camera: Camera3D
+@export var hand_marker: Marker3D
+@export_flags_3d_physics var collision_mask: int = 1 | 2
+
+@export var muzzle_flash_prefab: PackedScene = preload("res://prefabs/vfx/MuzzleFlash.tscn")
+@export var hit_impact_prefab: PackedScene = preload("res://prefabs/vfx/HitImpact.tscn")
+@export var bullet_hole_prefab: PackedScene = preload("res://prefabs/vfx/BulletHole.tscn")
+
+var is_reloading: bool = false
+var reload_timer: Timer
+var fire_timer: Timer
+var equipped_model_instance: Node3D = null
+var muzzle_marker: Marker3D = null
+
+# Raycast Node References
+var camera_raycast: RayCast3D = null
+var hand_raycast: RayCast3D = null
+
+func _ready() -> void:
+	# Ensure Fire Timer
+	fire_timer = $ShootTimer if has_node("ShootTimer") else Timer.new()
+	if not has_node("ShootTimer"):
+		fire_timer.name = "ShootTimer"
+		add_child(fire_timer)
+	fire_timer.one_shot = true
+
+	# Ensure Reload Timer
+	reload_timer = Timer.new()
+	reload_timer.name = "ReloadTimer"
+	reload_timer.one_shot = true
+	reload_timer.timeout.connect(_on_reload_timer_timeout)
+	add_child(reload_timer)
+
+	# Locate hand marker if not assigned
+	if not hand_marker:
+		var root_player = get_parent()
+		if root_player:
+			var found = root_player.find_child("HandMarker", true, false)
+			if found is Marker3D:
+				hand_marker = found
+
+	# Find Camera RayCast3D
+	if camera:
+		camera_raycast = camera.find_child("RayCast3D", true, false) as RayCast3D
+	if not camera_raycast and get_parent():
+		camera_raycast = get_parent().find_child("RayCast3D", true, false) as RayCast3D
+
+	# Find Hand RayCast3D
+	if hand_marker:
+		hand_raycast = hand_marker.find_child("RayCast3D", true, false) as RayCast3D
+
+	# If inventory is empty but current_weapon is set, add to inventory
+	if inventory.is_empty() and current_weapon:
+		inventory.append(current_weapon)
+	elif not inventory.is_empty() and not current_weapon:
+		current_weapon = inventory[0]
+
+	if not inventory.is_empty():
+		equip_weapon(current_weapon_index)
+
+
+func equip_weapon(index: int) -> void:
+	if inventory.is_empty():
+		return
+
+	if index < 0 or index >= inventory.size():
+		index = 0
+
+	# Cancel reload if switching weapons
+	if is_reloading:
+		is_reloading = false
+		reload_timer.stop()
+
+	current_weapon_index = index
+	current_weapon = inventory[index]
+	muzzle_marker = null
+
+	# Remove existing weapon model from hand marker
+	if is_instance_valid(equipped_model_instance):
+		equipped_model_instance.queue_free()
+		equipped_model_instance = null
+
+	# Attach new weapon scene to hand marker
+	if hand_marker and current_weapon and current_weapon.weapon_scene:
+		equipped_model_instance = current_weapon.weapon_scene.instantiate() as Node3D
+		if equipped_model_instance:
+			hand_marker.add_child(equipped_model_instance)
+			equipped_model_instance.position = current_weapon.position_offset
+			equipped_model_instance.rotation_degrees = current_weapon.rotation_offset_degrees
+			equipped_model_instance.scale = current_weapon.scale_multiplier
+
+			# Search for Marker3D in the gun scene to use as muzzle
+			find_muzzle_marker_in_gun()
+
+	# Update Hand Raycast reference if re-added
+	if hand_marker:
+		hand_raycast = hand_marker.find_child("RayCast3D", true, false) as RayCast3D
+
+	weapon_switched.emit(current_weapon)
+	ammo_changed.emit(current_weapon.current_magazine, current_weapon.current_reserve_ammo)
+
+
+func find_muzzle_marker_in_gun() -> void:
+	if not is_instance_valid(equipped_model_instance):
+		muzzle_marker = null
+		return
+
+	# Look for Marker3D node by common names or first Marker3D child
+	var found = equipped_model_instance.find_child("MuzzleMarker", true, false)
+	if not found:
+		found = equipped_model_instance.find_child("Muzzle", true, false)
+	if not found:
+		found = equipped_model_instance.find_child("Marker3D", true, false)
+	if not found:
+		var markers = equipped_model_instance.find_children("*", "Marker3D", true, false)
+		if not markers.is_empty() and markers[0] is Marker3D:
+			found = markers[0]
+
+	if found is Marker3D:
+		muzzle_marker = found
+
+
+func switch_next() -> void:
+	if inventory.size() <= 1:
+		return
+	var next_idx: int = (current_weapon_index + 1) % inventory.size()
+	equip_weapon(next_idx)
+
+
+func switch_prev() -> void:
+	if inventory.size() <= 1:
+		return
+	var prev_idx: int = (current_weapon_index - 1 + inventory.size()) % inventory.size()
+	equip_weapon(prev_idx)
+
+
+func handle_shoot_input() -> void:
+	if not current_weapon or is_reloading:
+		return
+
+	var should_shoot: bool = false
+	if current_weapon.is_automatic:
+		should_shoot = Input.is_action_pressed("shoot")
+	else:
+		should_shoot = Input.is_action_just_pressed("shoot")
+
+	if should_shoot:
+		if current_weapon.can_shoot():
+			if fire_timer.is_stopped():
+				shoot()
+		else:
+			if current_weapon.can_reload():
+				start_reload()
+
+
+func handle_reload_input() -> void:
+	if Input.is_action_just_pressed("reload"):
+		start_reload()
+
+
+func start_reload() -> void:
+	if not current_weapon or is_reloading:
+		return
+	if not current_weapon.can_reload():
+		return
+
+	is_reloading = true
+	reload_timer.start(current_weapon.reload_time)
+	reload_started.emit(current_weapon.reload_time)
+
+
+func _on_reload_timer_timeout() -> void:
+	is_reloading = false
+	if current_weapon:
+		current_weapon.reload()
+		ammo_changed.emit(current_weapon.current_magazine, current_weapon.current_reserve_ammo)
+	reload_completed.emit()
+
+
+func get_muzzle_global_position() -> Vector3:
+	if is_instance_valid(muzzle_marker):
+		return muzzle_marker.global_position
+	elif is_instance_valid(equipped_model_instance):
+		# Re-check for Marker3D dynamically if not yet found
+		find_muzzle_marker_in_gun()
+		if is_instance_valid(muzzle_marker):
+			return muzzle_marker.global_position
+		elif current_weapon and current_weapon.muzzle_offset != Vector3.ZERO:
+			return equipped_model_instance.to_global(current_weapon.muzzle_offset)
+		return equipped_model_instance.global_position
+	elif is_instance_valid(hand_marker):
+		return hand_marker.global_position
+	return global_position
+
+
+func shoot() -> void:
+	if not current_weapon or not fire_timer.is_stopped() or is_reloading:
+		return
+
+	if not current_weapon.spend_bullet():
+		if current_weapon.can_reload():
+			start_reload()
+		return
+
+	fire_timer.start(current_weapon.fire_rate)
+	ammo_changed.emit(current_weapon.current_magazine, current_weapon.current_reserve_ammo)
+	weapon_fired.emit(current_weapon)
+
+	# Spawn Muzzle Flash
+	spawn_muzzle_flash()
+
+	var active_camera := camera
+	if not active_camera:
+		active_camera = get_viewport().get_camera_3d()
+	if not active_camera:
+		return
+
+	# Update Camera RayCast reference
+	if not camera_raycast and active_camera:
+		camera_raycast = active_camera.find_child("RayCast3D", true, false) as RayCast3D
+	if not hand_raycast and hand_marker:
+		hand_raycast = hand_marker.find_child("RayCast3D", true, false) as RayCast3D
+
+	var space_state := get_world_3d().direct_space_state
+	var parent_body := get_parent()
+	var exclude_rids: Array[RID] = []
+	if parent_body is CollisionObject3D:
+		exclude_rids.append(parent_body.get_rid())
+
+	var muzzle_pos := get_muzzle_global_position()
+	var max_range: float = current_weapon.range_distance
+
+	# 1. CAMERA RAYCAST (Check Aim Point)
+	var cam_hit_pos: Vector3
+	var cam_hit_norm: Vector3 = Vector3.UP
+	var cam_collider: Object = null
+	var cam_has_hit: bool = false
+
+	if camera_raycast and is_instance_valid(camera_raycast):
+		camera_raycast.target_position = Vector3(0, 0, -max_range)
+		camera_raycast.force_raycast_update()
+		if camera_raycast.is_colliding():
+			cam_has_hit = true
+			cam_hit_pos = camera_raycast.get_collision_point()
+			cam_hit_norm = camera_raycast.get_collision_normal()
+			cam_collider = camera_raycast.get_collider()
+	
+	if not cam_has_hit:
+		# Fallback direct physics ray from screen center
+		var viewport_size := get_viewport().get_visible_rect().size
+		var screen_center := viewport_size / 2.0
+		var ray_origin := active_camera.project_ray_origin(screen_center)
+		var ray_normal := active_camera.project_ray_normal(screen_center)
+		var cam_query := PhysicsRayQueryParameters3D.create(ray_origin, ray_origin + ray_normal * max_range, collision_mask)
+		cam_query.exclude = exclude_rids
+		var cam_result := space_state.intersect_ray(cam_query)
+		if not cam_result.is_empty():
+			cam_has_hit = true
+			cam_hit_pos = cam_result.get("position")
+			cam_hit_norm = cam_result.get("normal", Vector3.UP)
+			cam_collider = cam_result.get("collider")
+		else:
+			cam_hit_pos = ray_origin + ray_normal * max_range
+
+	# 2. GUN RAYCAST & HIT CONFIRMATION
+	var pellets_count: int = maxi(1, current_weapon.pellets)
+
+	for i in range(pellets_count):
+		var target_point := cam_hit_pos
+		if current_weapon.spread_angle_degrees > 0.0:
+			var spread_rad: float = deg_to_rad(current_weapon.spread_angle_degrees)
+			var rand_x: float = randf_range(-spread_rad, spread_rad)
+			var rand_y: float = randf_range(-spread_rad, spread_rad)
+			var dist: float = muzzle_pos.distance_to(cam_hit_pos)
+			target_point += (active_camera.global_basis.x * rand_x + active_camera.global_basis.y * rand_y) * dist
+
+		var gun_ray_dir := (target_point - muzzle_pos).normalized()
+		var gun_ray_end := muzzle_pos + gun_ray_dir * max_range
+
+		# Perform physics query from gun barrel
+		var gun_query := PhysicsRayQueryParameters3D.create(muzzle_pos, gun_ray_end, collision_mask)
+		gun_query.exclude = exclude_rids
+		var gun_hit := space_state.intersect_ray(gun_query)
+
+		if not gun_hit.is_empty():
+			var gun_collider = gun_hit.get("collider")
+			var hit_pos: Vector3 = gun_hit.get("position", gun_ray_end)
+			var hit_norm: Vector3 = gun_hit.get("normal", Vector3.UP)
+
+			# Spawn visual impact sparks AND bullet hole decal at the EXACT same position and normal
+			spawn_impact_and_decal(hit_pos, hit_norm)
+
+			# Validate Dual Raycast Hit
+			var is_target_hit: bool = false
+			if cam_has_hit and cam_collider:
+				if gun_collider == cam_collider:
+					is_target_hit = true
+				elif gun_collider.get_parent() == cam_collider.get_parent():
+					is_target_hit = true
+				elif gun_collider.owner == cam_collider.owner:
+					is_target_hit = true
+				elif gun_collider is HitboxComponent or gun_collider.has_method("take_damage"):
+					is_target_hit = true
+			elif gun_collider is HitboxComponent or gun_collider.has_method("take_damage"):
+				is_target_hit = true
+
+			if is_target_hit and gun_collider:
+				if gun_collider is HitboxComponent:
+					gun_collider.take_damage(current_weapon.damage)
+					hit_registered.emit(gun_collider, current_weapon.damage)
+				elif gun_collider.has_method("take_damage"):
+					gun_collider.take_damage(current_weapon.damage)
+					hit_registered.emit(gun_collider, current_weapon.damage)
+
+
+func spawn_muzzle_flash() -> void:
+	if not muzzle_flash_prefab:
+		return
+
+	var spawn_pos := get_muzzle_global_position()
+	var flash_inst = muzzle_flash_prefab.instantiate() as Node3D
+	if flash_inst:
+		get_tree().root.add_child(flash_inst)
+		flash_inst.global_position = spawn_pos
+		if flash_inst.has_method("setup") and current_weapon:
+			flash_inst.setup(current_weapon.muzzle_flash_color)
+
+
+func align_node_to_surface_normal(node: Node3D, pos: Vector3, normal: Vector3) -> void:
+	if normal == Vector3.ZERO:
+		return
+	if abs(normal.dot(Vector3.UP)) < 0.99:
+		node.look_at(pos + normal, Vector3.UP)
+	elif normal.dot(Vector3.UP) >= 0.99:
+		node.rotation_degrees = Vector3(-90, 0, 0)
+	elif normal.dot(Vector3.DOWN) >= 0.99:
+		node.rotation_degrees = Vector3(90, 0, 0)
+
+
+func spawn_impact_and_decal(pos: Vector3, normal: Vector3) -> void:
+	# 1. Spawn Bullet Hole Decal at exact hit location
+	if bullet_hole_prefab:
+		var hole_inst = bullet_hole_prefab.instantiate() as Node3D
+		if hole_inst:
+			get_tree().root.add_child(hole_inst)
+			hole_inst.global_position = pos
+			align_node_to_surface_normal(hole_inst, pos, normal)
+
+	# 2. Spawn Hit Impact Sparks at the EXACT same position and orientation
+	if hit_impact_prefab:
+		var impact_inst = hit_impact_prefab.instantiate() as Node3D
+		if impact_inst:
+			get_tree().root.add_child(impact_inst)
+			impact_inst.global_position = pos + normal * 0.01
+			align_node_to_surface_normal(impact_inst, pos, normal)
+
+
+func add_ammo_to_weapon(w_name: String, amount: int) -> int:
+	var search_name: String = w_name.strip_edges().to_lower()
+	for w in inventory:
+		if w:
+			var curr_name: String = w.weapon_name.strip_edges().to_lower()
+			if curr_name == search_name or search_name in curr_name or curr_name in search_name:
+				var added: int = w.add_ammo(amount)
+				if w == current_weapon:
+					ammo_changed.emit(current_weapon.current_magazine, current_weapon.current_reserve_ammo)
+				return added
+	return 0
+
+
+func add_ammo_to_all(amount: int) -> int:
+	var total_added: int = 0
+	for w in inventory:
+		if w:
+			total_added += w.add_ammo(amount)
+	if current_weapon:
+		ammo_changed.emit(current_weapon.current_magazine, current_weapon.current_reserve_ammo)
+	return total_added

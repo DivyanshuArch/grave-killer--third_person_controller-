@@ -1,0 +1,191 @@
+[gd_scene format=3 uid="uid://bgunhud00123"]
+
+[ext_resource type="Script" uid="uid://dhudscript001" path="res://scripts/ui/GunHUD.gd" id="1_hud"]
+[ext_resource type="Script" uid="uid://dcrosshairdraw01" path="res://scripts/ui/CrosshairDraw.gd" id="2_crosshair"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.04, 0.07, 0.12, 0.8)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.6, 0.9, 0.5)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 6
+
+[sub_resource type="LabelSettings" id="LabelSettings_wname"]
+font_size = 13
+font_color = Color(0.4, 0.8, 1, 1)
+outline_size = 2
+outline_color = Color(0, 0, 0, 0.6)
+
+[sub_resource type="LabelSettings" id="LabelSettings_mag"]
+font_size = 32
+font_color = Color(1, 1, 1, 1)
+outline_size = 4
+outline_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="LabelSettings" id="LabelSettings_reserve"]
+font_size = 16
+font_color = Color(0.7, 0.8, 0.9, 0.85)
+outline_size = 2
+outline_color = Color(0, 0, 0, 0.6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.1, 0.15, 0.22, 0.8)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+bg_color = Color(0.25, 0.85, 1, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="LabelSettings" id="LabelSettings_reload"]
+font_size = 12
+font_color = Color(1, 0.85, 0.2, 1)
+outline_size = 2
+outline_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="LabelSettings" id="LabelSettings_pickup"]
+font_size = 16
+font_color = Color(0.3, 1, 0.5, 1)
+outline_size = 3
+outline_color = Color(0, 0, 0, 0.9)
+
+[node name="GunHUD" type="Control" unique_id=18273645]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="Crosshair" type="Control" parent="." unique_id=29384756 node_paths=PackedStringArray("gun_hud")]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_crosshair")
+gun_hud = NodePath("..")
+
+[node name="Hitmarker" type="Control" parent="." unique_id=38475619]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -16.0
+offset_top = -16.0
+offset_right = 16.0
+offset_bottom = 16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="PickupNotification" type="Label" parent="." unique_id=47382910]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -150.0
+offset_top = -140.0
+offset_right = 150.0
+offset_bottom = -115.0
+grow_horizontal = 2
+grow_vertical = 0
+text = "+30 BLASTER AMMO"
+label_settings = SubResource("LabelSettings_pickup")
+horizontal_alignment = 1
+
+[node name="WeaponCard" type="PanelContainer" parent="." unique_id=58392019]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -230.0
+offset_top = -110.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="WeaponCard" unique_id=69483726]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TopRow" type="HBoxContainer" parent="WeaponCard/VBoxContainer" unique_id=71829384]
+layout_mode = 2
+
+[node name="WeaponIcon" type="TextureRect" parent="WeaponCard/VBoxContainer/TopRow" unique_id=82930415]
+custom_minimum_size = Vector2(40, 24)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WeaponName" type="Label" parent="WeaponCard/VBoxContainer/TopRow" unique_id=93041526]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "BLASTER PISTOL"
+label_settings = SubResource("LabelSettings_wname")
+vertical_alignment = 1
+
+[node name="AmmoContainer" type="HBoxContainer" parent="WeaponCard/VBoxContainer" unique_id=10293847]
+layout_mode = 2
+alignment = 2
+
+[node name="MagAmmo" type="Label" parent="WeaponCard/VBoxContainer/AmmoContainer" unique_id=11223344]
+layout_mode = 2
+text = "15"
+label_settings = SubResource("LabelSettings_mag")
+
+[node name="ReserveAmmo" type="Label" parent="WeaponCard/VBoxContainer/AmmoContainer" unique_id=22334455]
+layout_mode = 2
+text = "/ 60"
+label_settings = SubResource("LabelSettings_reserve")
+vertical_alignment = 2
+
+[node name="MagBar" type="ProgressBar" parent="WeaponCard/VBoxContainer" unique_id=33445566]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+max_value = 15.0
+value = 15.0
+show_percentage = false
+
+[node name="ReloadStatus" type="Label" parent="WeaponCard/VBoxContainer" unique_id=44556677]
+layout_mode = 2
+text = "RELOADING..."
+label_settings = SubResource("LabelSettings_reload")
+horizontal_alignment = 1

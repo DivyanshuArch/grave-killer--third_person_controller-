@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="hole_grad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0a0a0a"/>
+      <stop offset="35%" stop-color="#18181b"/>
+      <stop offset="70%" stop-color="#3f3f46"/>
+      <stop offset="90%" stop-color="#71717a" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow_grad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f97316" stop-opacity="0.8"/>
+      <stop offset="40%" stop-color="#ea580c" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Outer scorch -->
+  <circle cx="64" cy="64" r="58" fill="url(#hole_grad)"/>
+  <!-- Heat glow ring -->
+  <circle cx="64" cy="64" r="32" fill="url(#glow_grad)"/>
+  <!-- Impact cracks -->
+  <path d="M 64 20 L 62 48 L 54 58 L 22 52 M 64 108 L 66 80 L 74 70 L 106 76 M 20 64 L 48 66 L 58 74 L 52 106 M 108 64 L 80 62 L 70 54 L 76 22" stroke="#18181b" stroke-width="3" stroke-linecap="round" fill="none"/>
+  <path d="M 36 36 L 52 52 M 92 92 L 76 76 M 92 36 L 76 52 M 36 92 L 52 76" stroke="#27272a" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  <!-- Center deep hole -->
+  <circle cx="64" cy="64" r="16" fill="#000000"/>
+  <circle cx="62" cy="62" r="12" fill="#050505"/>
+</svg>

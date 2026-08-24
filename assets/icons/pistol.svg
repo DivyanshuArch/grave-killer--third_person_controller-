@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="pistol_grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+  </defs>
+  <!-- Pistol Body -->
+  <path d="M 24 38 L 88 38 L 92 46 L 92 60 L 64 60 L 56 68 L 48 100 L 32 96 L 42 66 L 24 66 Z" fill="url(#pistol_grad)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Barrel detail -->
+  <rect x="88" y="44" width="16" height="10" rx="2" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+  <!-- Trigger Guard & Trigger -->
+  <path d="M 60 62 C 60 76 46 76 46 66" fill="none" stroke="url(#pistol_grad)" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 54 64 L 51 72" fill="none" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+  <!-- Grip grooves -->
+  <line x1="38" y1="78" x2="48" y2="76" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+  <line x1="36" y1="86" x2="46" y2="84" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+  <!-- Slide notch -->
+  <rect x="34" y="42" width="6" height="6" rx="1" fill="#0f172a"/>
+  <rect x="44" y="42" width="6" height="6" rx="1" fill="#0f172a"/>
+  <rect x="54" y="42" width="6" height="6" rx="1" fill="#0f172a"/>
+</svg>

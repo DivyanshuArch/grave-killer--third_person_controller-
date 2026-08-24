@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="rifle_grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </linearGradient>
+  </defs>
+  <!-- Stock & Body -->
+  <path d="M 12 60 L 32 54 L 46 54 L 94 48 L 102 52 L 102 60 L 64 62 L 56 70 L 50 96 L 40 94 L 44 68 L 30 68 L 14 74 Z" fill="url(#rifle_grad)" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Extended Barrel -->
+  <rect x="98" y="52" width="22" height="6" rx="1" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+  <!-- Magazine banana curve -->
+  <path d="M 64 62 L 68 84 L 58 88 L 56 66 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/>
+  <!-- Scope / Sight -->
+  <rect x="52" y="44" width="26" height="6" rx="2" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+  <!-- Trigger Guard -->
+  <path d="M 52 64 C 52 74 44 74 44 68" fill="none" stroke="url(#rifle_grad)" stroke-width="2.5"/>
+</svg>

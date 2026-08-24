@@ -1,0 +1,137 @@
+[gd_scene format=3 uid="uid://cwheel00123"]
+
+[ext_resource type="Script" uid="uid://dwheelscript01" path="res://scripts/ui/WeaponWheel.gd" id="1_wheel"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_title"]
+font_size = 18
+font_color = Color(0.9, 0.95, 1, 1)
+outline_size = 3
+outline_color = Color(0.05, 0.1, 0.2, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_ammo"]
+font_size = 14
+font_color = Color(0.35, 0.85, 1, 1)
+outline_size = 2
+outline_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.1, 0.14, 0.2, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fill"]
+bg_color = Color(0.2, 0.8, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="WeaponWheel" type="Control" unique_id=98127391]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_wheel")
+
+[node name="CenterPanel" type="Control" parent="." unique_id=581928374]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -70.0
+offset_top = -70.0
+offset_right = 70.0
+offset_bottom = 70.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="WeaponIcon" type="TextureRect" parent="CenterPanel" unique_id=192837465]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -28.0
+offset_top = -42.0
+offset_right = 28.0
+offset_bottom = 14.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WeaponTitle" type="Label" parent="CenterPanel" unique_id=918273645]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = 16.0
+offset_right = 80.0
+offset_bottom = 39.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "BLASTER"
+label_settings = SubResource("LabelSettings_title")
+horizontal_alignment = 1
+
+[node name="AmmoCount" type="Label" parent="CenterPanel" unique_id=283746591]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -60.0
+offset_top = 38.0
+offset_right = 60.0
+offset_bottom = 58.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "15 / 60"
+label_settings = SubResource("LabelSettings_ammo")
+horizontal_alignment = 1
+
+[node name="Stats" type="VBoxContainer" parent="CenterPanel" unique_id=847362910]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = 65.0
+offset_right = 50.0
+offset_bottom = 95.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/separation = 4
+
+[node name="DamageBar" type="ProgressBar" parent="CenterPanel/Stats" unique_id=384756291]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
+max_value = 120.0
+value = 50.0
+show_percentage = false
+
+[node name="FireRateBar" type="ProgressBar" parent="CenterPanel/Stats" unique_id=192837462]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
+max_value = 100.0
+value = 70.0
+show_percentage = false

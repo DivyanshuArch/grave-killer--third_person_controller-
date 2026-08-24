@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponResource" format=3 uid="uid://c67g0qwrwaqq6"]
+
+[ext_resource type="Script" uid="uid://cbsuqbdb0vl7e" path="res://scripts/WeaponResource.gd" id="1_hwb6d"]
+[ext_resource type="Texture2D" uid="uid://b234pistolico" path="res://assets/icons/pistol.svg" id="2_icon"]
+[ext_resource type="PackedScene" uid="uid://c3m7xvy21qwr1" path="res://prefabs/weapons/blaster_a.tscn" id="3_scene"]
+
+[resource]
+script = ExtResource("1_hwb6d")
+weapon_name = "Blaster Pistol"
+icon = ExtResource("2_icon")
+weapon_scene = ExtResource("3_scene")
+damage = 25.0
+fire_rate = 0.22
+range_distance = 60.0
+is_automatic = false
+magazine_size = 15
+max_reserve_ammo = 90
+current_magazine = 15
+current_reserve_ammo = 60
+reload_time = 1.2
+shoot_animation = "holding-right-shoot"
+shake_intensity = 0.25
+muzzle_flash_color = Color(1, 0.85, 0.3, 1)
+muzzle_offset = Vector3(0, 0.05, -0.35)

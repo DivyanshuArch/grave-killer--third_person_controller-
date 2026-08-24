@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://bvfximpact001"]
+
+[ext_resource type="Script" uid="uid://jkovo6t04r3m" path="res://scripts/vfx/HitImpact.gd" id="1_impact"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sparks"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.85, 0.3, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sparks"]
+material = SubResource("StandardMaterial3D_sparks")
+size = Vector3(0.035, 0.035, 0.035)
+
+[node name="HitImpact" type="Node3D" unique_id=987123654]
+script = ExtResource("1_impact")
+
+[node name="CPUParticles3D" type="CPUParticles3D" parent="." unique_id=654321987]
+emitting = false
+amount = 16
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.95
+mesh = SubResource("BoxMesh_sparks")
+direction = Vector3(0, 0, -1)
+spread = 60.0
+initial_velocity_min = 3.0
+initial_velocity_max = 6.0
