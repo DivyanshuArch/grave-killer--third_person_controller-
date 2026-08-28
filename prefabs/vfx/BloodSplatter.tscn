@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://cbloodvfx001"]
+
+[ext_resource type="Script" path="res://scripts/vfx/BloodSplatter.gd" id="1_blood"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blood"]
+shading_mode = 0
+albedo_color = Color(0.72, 0.04, 0.04, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_blood"]
+material = SubResource("StandardMaterial3D_blood")
+radius = 0.035
+height = 0.07
+
+[node name="BloodSplatter" type="Node3D" unique_id=987123655]
+script = ExtResource("1_blood")
+
+[node name="CPUParticles3D" type="CPUParticles3D" parent="." unique_id=654321988]
+emitting = false
+amount = 24
+lifetime = 0.45
+one_shot = true
+explosiveness = 0.95
+local_coords = false
+mesh = SubResource("SphereMesh_blood")
+direction = Vector3(0, 0.6, -1)
+spread = 65.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 3.5
+initial_velocity_max = 7.0
+scale_amount_min = 0.6
+scale_amount_max = 1.3

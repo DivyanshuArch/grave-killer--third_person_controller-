@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://cvampireai001"]
+
+[ext_resource type="Script" path="res://ai/vampire_ai.gd" id="1_vamp"]
+[ext_resource type="PackedScene" uid="uid://b12l102b3v6p1" path="res://assets/kenney_graveyard-kit_5.0/Models/GLB format/character-vampire.glb" id="2_model"]
+[ext_resource type="Script" path="res://scripts/HealthComponent.gd" id="3_health"]
+[ext_resource type="Script" path="res://scripts/HitboxComponent.gd" id="4_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vamp"]
+radius = 0.35
+height = 1.2
+
+[node name="VampireAI" type="CharacterBody3D" unique_id=654123987]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_vamp")
+
+[node name="character-vampire" parent="." unique_id=987654123 instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=321987654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("CapsuleShape3D_vamp")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=456789123]
+script = ExtResource("3_health")
+max_health = 110.0
+
+[node name="HitboxComponent" type="Area3D" parent="." unique_id=789456123 node_paths=PackedStringArray("health_component")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_hitbox")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxComponent" unique_id=123789456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("CapsuleShape3D_vamp")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=951357246]
+path_desired_distance = 0.5
+target_desired_distance = 1.0
+path_max_distance = 3.0

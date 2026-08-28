@@ -47,6 +47,19 @@ extends CharacterBody3D
 @export var max_shake_roll: float = 0.08
 @export var jump_trauma: float = 0.2
 
+@export_group("Camera Collision & Anti-Clipping")
+@export var enable_camera_collision: bool = true
+@export_flags_3d_physics var camera_collision_mask: int = 1
+@export var camera_collision_radius: float = 0.18
+@export var camera_collision_margin: float = 0.12
+@export var camera_recovery_speed: float = 14.0
+@export var min_camera_distance: float = 0.25
+@export var focal_point_height: float = 0.95
+
+@export_group("Downed & Revive")
+@export var world_progress_bar_prefab: PackedScene = preload("res://prefabs/ui/WorldProgressBar3D.tscn")
+@export var max_bleedout_time: float = 20.0
+
 @onready var visual_mesh: Node3D = $"character-keeper2"
 @onready var anim_player: AnimationPlayer = $"character-keeper2/AnimationPlayer"
 @onready var torso: MeshInstance3D = $"character-keeper2".find_child("torso", true, false) as MeshInstance3D
@@ -57,7 +70,11 @@ extends CharacterBody3D
 @onready var health_bar: ProgressBar = $HealthUI/Control/HealthBar if has_node("HealthUI/Control/HealthBar") else null
 @onready var weapon_wheel: WeaponWheel = find_child("WeaponWheel", true, false) as WeaponWheel
 
+var bleedout_bar_3d: WorldProgressBar3D
+var downed_bleedout_timer: float = 20.0
+var is_being_revived: bool = false
 var is_dead: bool = false
+var is_downed: bool = false
 var is_aiming: bool = false
 var is_shooting: bool = false
 var was_on_floor: bool = true
@@ -68,6 +85,11 @@ var cam_pitch: float = 0.0
 var current_cam_offset: Vector3 = Vector3.ZERO
 var target_cam_offset: Vector3 = Vector3.ZERO
 var current_torso_pitch: float = 0.0
+
+# Camera Collision State
+var camera_sphere_shape: SphereShape3D
+var camera_exclude_rids: Array[RID] = []
+var current_collision_fraction: float = 1.0
 
 # Camera Shake & Bob Internals
 var trauma: float = 0.0
@@ -88,6 +110,11 @@ var upper_blend_weight: float = 0.0
 var shoot_recoil_timer: float = 0.0
 
 func _ready() -> void:
+	floor_max_angle = deg_to_rad(65.0)
+	floor_snap_length = 0.4
+	floor_constant_speed = true
+	floor_stop_on_slope = true
+
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	camera_rig.top_level = true
 	current_cam_offset = normal_cam_offset
@@ -116,6 +143,8 @@ func _ready() -> void:
 	noise.frequency = 0.5
 	noise.fractal_octaves = 2
 
+	add_to_group("player")
+
 	if health_component:
 		health_component.died.connect(die)
 		health_component.health_changed.connect(_on_health_changed)
@@ -133,6 +162,21 @@ func _ready() -> void:
 
 	if not torso:
 		torso = visual_mesh.find_child("torso", true, false) as MeshInstance3D
+
+	if world_progress_bar_prefab:
+		bleedout_bar_3d = world_progress_bar_prefab.instantiate() as WorldProgressBar3D
+		if bleedout_bar_3d:
+			add_child(bleedout_bar_3d)
+			bleedout_bar_3d.position = Vector3(0, 1.25, 0)
+			bleedout_bar_3d.hide_bar()
+
+	# Initialize Camera Collision Shape & Exclusions
+	camera_sphere_shape = SphereShape3D.new()
+	camera_sphere_shape.radius = camera_collision_radius
+	camera_exclude_rids.append(get_rid())
+	var hitbox = find_child("HitboxComponent", true, false) as Area3D
+	if hitbox:
+		camera_exclude_rids.append(hitbox.get_rid())
 
 	setup_animation_tree()
 
@@ -289,6 +333,26 @@ func _physics_process(delta: float) -> void:
 	camera_rig.global_position.y = lerpf(camera_rig.global_position.y, target_pos.y, 16.0 * delta)
 
 	if is_dead:
+		velocity.x = move_toward(velocity.x, 0.0, 15.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 15.0 * delta)
+		if not is_on_floor():
+			velocity.y -= gravity * delta
+		move_and_slide()
+		return
+
+	if is_downed:
+		velocity.x = move_toward(velocity.x, 0.0, 15.0 * delta)
+		velocity.z = move_toward(velocity.z, 0.0, 15.0 * delta)
+		if not is_on_floor():
+			velocity.y -= gravity * delta
+		move_and_slide()
+
+		if not is_being_revived:
+			downed_bleedout_timer -= delta
+			if bleedout_bar_3d:
+				bleedout_bar_3d.update_status(downed_bleedout_timer, max_bleedout_time, "DOWNED - BLEEDING OUT (%ds)" % max(int(downed_bleedout_timer), 0), false)
+			if downed_bleedout_timer <= 0.0:
+				permadeath()
 		return
 
 	# Landing Impact & SFX Calculation
@@ -481,8 +545,60 @@ func process_camera_juice(delta: float, move_dir: Vector3, is_sprinting: bool) -
 		shake_offset.z = (max_shake_offset * 0.5) * shake_power * noise.get_noise_2d(noise_sample, 200.0)
 		shake_roll = max_shake_roll * shake_power * noise.get_noise_2d(noise_sample, 300.0)
 
-	# Apply combined offsets and pitch
-	camera.position = current_cam_offset + bob_offset + shake_offset
+	# 4. Anti-Clipping Camera Mesh Collision Resolution
+	var raw_local_pos: Vector3 = current_cam_offset + bob_offset + shake_offset
+
+	if enable_camera_collision:
+		var space_state := get_world_3d().direct_space_state
+		var focal_local := Vector3(raw_local_pos.x * 0.4, focal_point_height, 0.0)
+		var focal_world: Vector3 = camera_rig.to_global(focal_local)
+		var desired_cam_world: Vector3 = camera_rig.to_global(raw_local_pos)
+
+		var ray_vec: Vector3 = desired_cam_world - focal_world
+		var total_dist: float = ray_vec.length()
+		var safe_fraction: float = 1.0
+
+		if space_state and total_dist > 0.001:
+			# Shape cast with sphere to detect volumetric mesh penetration
+			if camera_sphere_shape:
+				camera_sphere_shape.radius = camera_collision_radius
+				var shape_query := PhysicsShapeQueryParameters3D.new()
+				shape_query.shape = camera_sphere_shape
+				shape_query.collision_mask = camera_collision_mask
+				shape_query.exclude = camera_exclude_rids
+				shape_query.transform = Transform3D(Basis(), focal_world)
+				shape_query.motion = ray_vec
+
+				var cast_res := space_state.cast_motion(shape_query)
+				if not cast_res.is_empty():
+					safe_fraction = clampf(cast_res[0], 0.0, 1.0)
+
+			# Raycast with surface safety margin to prevent thin polygons / corners from clipping
+			var ray_query := PhysicsRayQueryParameters3D.create(focal_world, desired_cam_world, camera_collision_mask, camera_exclude_rids)
+			ray_query.hit_back_faces = true
+			ray_query.hit_from_inside = true
+			var ray_hit := space_state.intersect_ray(ray_query)
+			if not ray_hit.is_empty():
+				var hit_dist: float = focal_world.distance_to(ray_hit.position)
+				var safe_dist: float = maxf(hit_dist - camera_collision_margin, min_camera_distance)
+				var ray_frac: float = clampf(safe_dist / total_dist, 0.0, 1.0)
+				safe_fraction = minf(safe_fraction, ray_frac)
+
+			# Ensure camera does not invert inside player model
+			var min_frac: float = clampf(min_camera_distance / total_dist, 0.0, 1.0)
+			safe_fraction = maxf(safe_fraction, min_frac)
+
+		# Immediate zoom-in upon hitting geometry (zero clipping frames); smooth zoom-out recovery
+		if safe_fraction < current_collision_fraction:
+			current_collision_fraction = safe_fraction
+		else:
+			current_collision_fraction = lerpf(current_collision_fraction, safe_fraction, camera_recovery_speed * delta)
+
+		var resolved_world_pos: Vector3 = focal_world.lerp(desired_cam_world, current_collision_fraction)
+		camera.position = camera_rig.to_local(resolved_world_pos)
+	else:
+		camera.position = raw_local_pos
+
 	camera.rotation.x = lerpf(camera.rotation.x, target_pitch, 12.0 * delta)
 	camera.rotation.y = 0.0
 	camera.rotation.z = shake_roll
@@ -510,9 +626,73 @@ func _on_health_changed(current: float, max_val: float) -> void:
 		health_bar.value = current
 
 
-func die() -> void:
-	is_dead = true
+func take_damage(amount: float, _attacker_node: Node = null) -> void:
+	if is_dead or is_downed:
+		return
+	if health_component:
+		health_component.take_damage(amount)
+		add_trauma(clampf(amount / 30.0, 0.25, 0.75))
+
+
+func enter_downed_state() -> void:
+	if is_downed or is_dead:
+		return
+	is_downed = true
+	is_dead = false
+	is_being_revived = false
+	downed_bleedout_timer = max_bleedout_time
 	velocity = Vector3.ZERO
+	add_trauma(0.8)
+
+	if anim_tree and anim_tree.active:
+		anim_tree.set("parameters/death_blend/blend_amount", 1.0)
+
+	if bleedout_bar_3d:
+		bleedout_bar_3d.update_status(downed_bleedout_timer, max_bleedout_time, "DOWNED - BLEEDING OUT (%ds)" % int(downed_bleedout_timer), false)
+
+
+func set_revive_progress(current_val: float, max_val: float) -> void:
+	if not is_downed or is_dead:
+		return
+	is_being_revived = true
+	if bleedout_bar_3d:
+		var pct = int((current_val / max(max_val, 0.01)) * 100)
+		bleedout_bar_3d.update_status(current_val, max_val, "REVIVING... (%d%%)" % pct, true)
+
+
+func stop_being_revived() -> void:
+	is_being_revived = false
+
+
+func permadeath() -> void:
+	is_dead = true
+	is_downed = false
+	velocity = Vector3.ZERO
+	if bleedout_bar_3d:
+		bleedout_bar_3d.hide_bar()
 	add_trauma(1.0)
 	if anim_tree and anim_tree.active:
 		anim_tree.set("parameters/death_blend/blend_amount", 1.0)
+
+
+func die() -> void:
+	if not is_downed and not is_dead:
+		enter_downed_state()
+
+
+func revive(amount: float = 65.0) -> void:
+	if not is_dead and not is_downed:
+		return
+	is_dead = false
+	is_downed = false
+	is_being_revived = false
+	downed_bleedout_timer = max_bleedout_time
+
+	if bleedout_bar_3d:
+		bleedout_bar_3d.hide_bar()
+
+	if health_component:
+		health_component.current_health = amount
+		health_component.health_changed.emit(amount, health_component.max_health)
+	if anim_tree and anim_tree.active:
+		anim_tree.set("parameters/death_blend/blend_amount", 0.0)

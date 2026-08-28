@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://c61c2my8r2j1k1"]
+
+[ext_resource type="PackedScene" uid="uid://bnqbe0p1mst4i" path="res://assets/kenney_blaster-kit_2.1/Models/GLB format/target-fragment-small.glb" id="1_visual"]
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_1"]
+data = PackedVector3Array(-0.025, -0.02706, 0, 0.025, 0.014612, -0.030052, 0.025, -0.02706, 0, 0.025, 0.014612, -0.030052, -0.025, -0.02706, 0, -0.025, 0.014612, -0.030052, 0.025, 0.014612, 0.030052, -0.025, -0.02706, 0, 0.025, -0.02706, 0, -0.025, -0.02706, 0, 0.025, 0.014612, 0.030052, -0.025, 0.014612, 0.030052, -0.025, 0.02706, 0, 0.025, 0.014612, 0.030052, 0.025, 0.02706, 0, 0.025, 0.014612, 0.030052, -0.025, 0.02706, 0, -0.025, 0.014612, 0.030052, -0.025, 0.014612, -0.030052, 0.025, 0.02706, 0, 0.025, 0.014612, -0.030052, 0.025, 0.02706, 0, -0.025, 0.014612, -0.030052, -0.025, 0.02706, 0, -0.025, -0.02706, 0, -0.025, 0.02706, 0, -0.025, 0.014612, -0.030052, -0.025, 0.02706, 0, -0.025, -0.02706, 0, -0.025, 0.014612, 0.030052, 0.025, 0.02706, 0, 0.025, -0.02706, 0, 0.025, 0.014612, -0.030052, 0.025, -0.02706, 0, 0.025, 0.02706, 0, 0.025, 0.014612, 0.030052)
+backface_collision = true
+
+[node name="TargetFragmentSmall" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("ConcavePolygonShape3D_1")

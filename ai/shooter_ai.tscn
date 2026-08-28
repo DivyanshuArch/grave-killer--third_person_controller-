@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://cshooterai001"]
+
+[ext_resource type="Script" uid="uid://c8lrw81jaeur2" path="res://ai/shooter_ai.gd" id="1_shooter"]
+[ext_resource type="PackedScene" uid="uid://c6ck8hlrc5qb" path="res://assets/kenney_graveyard-kit_5.0/Models/GLB format/character-skeleton.glb" id="2_skel"]
+[ext_resource type="Script" uid="uid://dw4xrtpb11yvi" path="res://scripts/HealthComponent.gd" id="4_health"]
+[ext_resource type="Script" uid="uid://by7i5117ul5ts" path="res://scripts/HitboxComponent.gd" id="5_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_skel"]
+radius = 0.13183594
+height = 0.7025879
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ilmk8"]
+radius = 0.20947266
+height = 0.7247192
+
+[node name="ShooterAI" type="CharacterBody3D" unique_id=741852963]
+collision_layer = 2
+script = ExtResource("1_shooter")
+preferred_distance_min = 3.0
+preferred_distance_max = 6.0
+
+[node name="character-skeleton" parent="." unique_id=963852741 instance=ExtResource("2_skel")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="MuzzleMarker" type="Marker3D" parent="." unique_id=159357486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.22, 0.38, -0.38783512)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=258147369]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35354003, 0)
+shape = SubResource("CapsuleShape3D_skel")
+
+[node name="HealthComponent" type="Node" parent="." unique_id=369147258]
+script = ExtResource("4_health")
+max_health = 80.0
+
+[node name="HitboxComponent" type="Area3D" parent="." unique_id=753951852 node_paths=PackedStringArray("health_component")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("5_hitbox")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxComponent" unique_id=951753852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36471963, 0)
+shape = SubResource("CapsuleShape3D_ilmk8")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=852741963]
+path_desired_distance = 0.5
+path_max_distance = 3.0

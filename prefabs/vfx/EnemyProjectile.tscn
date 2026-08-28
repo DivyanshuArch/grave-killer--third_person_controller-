@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://cenemyproj001"]
+
+[ext_resource type="Script" uid="uid://6nsfy6ctkld7" path="res://scripts/vfx/EnemyProjectile.gd" id="1_proj"]
+[ext_resource type="PackedScene" uid="uid://b37ogn46adpy2" path="res://assets/kenney_blaster-kit_2.1/Models/GLB format/bullet-foam-tip-thick.glb" id="2_ipic4"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hit"]
+radius = 0.113062724
+
+[node name="EnemyProjectile" type="Area3D" unique_id=987654321]
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("1_proj")
+projectile_color = Color(0.99086887, 0.7750146, 0, 1)
+
+[node name="bullet-foam-tip-thick2" parent="." unique_id=664566612 instance=ExtResource("2_ipic4")]
+transform = Transform3D(2, 0, 0, 0, -8.742278e-08, 2, 0, -2, -8.742278e-08, 0, 0, 0.044624925)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=987123456]
+shape = SubResource("SphereShape3D_hit")

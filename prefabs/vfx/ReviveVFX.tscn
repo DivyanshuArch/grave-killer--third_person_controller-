@@ -1,0 +1,39 @@
+[gd_scene format=3 uid="uid://crevivevfx001"]
+
+[ext_resource type="Script" uid="uid://cia3u8o0tltfi" path="res://scripts/vfx/ReviveVFX.gd" id="1_revive"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glow"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.25, 0.95, 0.55, 0.8)
+
+[sub_resource type="SphereMesh" id="SphereMesh_spark"]
+material = SubResource("StandardMaterial3D_glow")
+radius = 0.045
+height = 0.09
+
+[node name="ReviveVFX" type="Node3D" unique_id=192837465]
+script = ExtResource("1_revive")
+
+[node name="CPUParticles3D" type="CPUParticles3D" parent="." unique_id=564738291]
+emitting = false
+amount = 32
+lifetime = 1.2
+one_shot = true
+explosiveness = 0.3
+mesh = SubResource("SphereMesh_spark")
+emission_shape = 2
+emission_sphere_radius = 1.0
+direction = Vector3(0, 1, 0)
+spread = 20.0
+gravity = Vector3(0, 1.8, 0)
+initial_velocity_min = 1.0
+initial_velocity_max = 2.5
+scale_amount_min = 0.8
+scale_amount_max = 1.8
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=918273645]
+light_color = Color(0.25, 0.95, 0.55, 1)
+light_energy = 2.5
+omni_range = 4.0

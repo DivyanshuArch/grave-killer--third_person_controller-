@@ -18,6 +18,7 @@ signal hit_registered(target: Object, damage: float)
 @export var muzzle_flash_prefab: PackedScene = preload("res://prefabs/vfx/MuzzleFlash.tscn")
 @export var hit_impact_prefab: PackedScene = preload("res://prefabs/vfx/HitImpact.tscn")
 @export var bullet_hole_prefab: PackedScene = preload("res://prefabs/vfx/BulletHole.tscn")
+@export var blood_splatter_prefab: PackedScene = preload("res://prefabs/vfx/BloodSplatter.tscn")
 
 @export var switch_sound: AudioStream = preload("res://assets/audio/weapons/weapon_switch.wav")
 
@@ -354,30 +355,21 @@ func shoot() -> void:
 			var hit_pos: Vector3 = gun_hit.get("position", gun_ray_end)
 			var hit_norm: Vector3 = gun_hit.get("normal", Vector3.UP)
 
-			# Spawn visual impact sparks AND bullet hole decal at the EXACT same position and normal
-			spawn_impact_and_decal(hit_pos, hit_norm)
+			var is_enemy: bool = is_enemy_target(gun_collider)
 
-			# Validate Dual Raycast Hit
-			var is_target_hit: bool = false
-			if cam_has_hit and cam_collider:
-				if gun_collider == cam_collider:
-					is_target_hit = true
-				elif gun_collider.get_parent() == cam_collider.get_parent():
-					is_target_hit = true
-				elif gun_collider.owner == cam_collider.owner:
-					is_target_hit = true
-				elif gun_collider is HitboxComponent or gun_collider.has_method("take_damage"):
-					is_target_hit = true
-			elif gun_collider is HitboxComponent or gun_collider.has_method("take_damage"):
-				is_target_hit = true
+			if is_enemy:
+				# Spawn blood particles ONLY when hitting an enemy or zombie
+				spawn_blood_splatter(hit_pos, hit_norm)
 
-			if is_target_hit and gun_collider:
 				if gun_collider is HitboxComponent:
 					gun_collider.take_damage(current_weapon.damage)
 					hit_registered.emit(gun_collider, current_weapon.damage)
 				elif gun_collider.has_method("take_damage"):
 					gun_collider.take_damage(current_weapon.damage)
 					hit_registered.emit(gun_collider, current_weapon.damage)
+			else:
+				# Spawn sparks and bullet hole decal on walls, floors, and static environment
+				spawn_impact_and_decal(hit_pos, hit_norm)
 
 
 func spawn_muzzle_flash() -> void:
@@ -426,6 +418,36 @@ func spawn_impact_and_decal(pos: Vector3, normal: Vector3) -> void:
 			else:
 				impact_inst.global_position = pos + normal * 0.01
 				align_node_to_surface_normal(impact_inst, pos, normal)
+
+
+func spawn_blood_splatter(pos: Vector3, normal: Vector3) -> void:
+	if blood_splatter_prefab:
+		var blood_inst = blood_splatter_prefab.instantiate() as Node3D
+		if blood_inst:
+			get_tree().root.add_child(blood_inst)
+			if blood_inst.has_method("trigger"):
+				blood_inst.trigger(pos, normal)
+			else:
+				blood_inst.global_position = pos
+				align_node_to_surface_normal(blood_inst, pos, normal)
+
+
+func is_enemy_target(collider: Object) -> bool:
+	if not is_instance_valid(collider):
+		return false
+	if collider is HitboxComponent:
+		return true
+	if collider.is_in_group("zombies") or collider.is_in_group("enemy"):
+		return true
+	if collider.owner and (collider.owner.is_in_group("zombies") or collider.owner.is_in_group("enemy") or collider.owner is ZombieAI):
+		return true
+	if collider.get_parent() and (collider.get_parent().is_in_group("zombies") or collider.get_parent().is_in_group("enemy") or collider.get_parent() is ZombieAI):
+		return true
+	if collider is ZombieAI:
+		return true
+	if collider.has_method("take_damage") and not collider.is_in_group("player"):
+		return true
+	return false
 
 
 func add_ammo_to_weapon(w_name: String, amount: int) -> int:

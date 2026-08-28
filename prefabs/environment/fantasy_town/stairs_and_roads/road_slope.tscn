@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://cncox169lka5v2"]
+
+[ext_resource type="PackedScene" uid="uid://cudy7o310rbjj" path="res://assets/kenney_fantasy-town-kit_2.0/Models/GLB format/road-slope.glb" id="1_visual"]
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_1"]
+data = PackedVector3Array(0.5, 0.225, 0.5, -0.5, 0, 0.5, 0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0.225, 0.5, -0.5, 0.225, 0.5, -0.5, 0.025, -0.5, 0.5, 0, -0.5, -0.5, 0, -0.5, 0.5, 0, -0.5, -0.5, 0.025, -0.5, 0.5, 0.025, -0.5, -0.5, 0, 0.5, -0.5, 0.025, -0.5, -0.5, 0, -0.5, -0.5, 0.025, -0.5, -0.5, 0, 0.5, -0.5, 0.225, 0.5, -0.5, 0.025, -0.5, 0.5, 0.225, 0.5, 0.5, 0.025, -0.5, 0.5, 0.225, 0.5, -0.5, 0.025, -0.5, -0.5, 0.225, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0, 0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, -0.5, 0, -0.5, 0.5, 0.225, 0.5, 0.5, 0, -0.5, 0.5, 0.025, -0.5, 0.5, 0, -0.5, 0.5, 0.225, 0.5, 0.5, 0, 0.5)
+backface_collision = true
+
+[node name="RoadSlope" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 1
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("ConcavePolygonShape3D_1")

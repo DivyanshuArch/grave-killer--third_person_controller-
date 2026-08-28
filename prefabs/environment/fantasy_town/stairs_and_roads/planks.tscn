@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://73frx4pi7fvh"]
+
+[ext_resource type="PackedScene" uid="uid://6ew6qg4wui0u" path="res://assets/kenney_fantasy-town-kit_2.0/Models/GLB format/planks.glb" id="1_visual"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rl68b"]
+size = Vector3(1, 0.035827637, 1)
+
+[node name="Planks" type="StaticBody3D" unique_id=2096756324]
+
+[node name="Visual" parent="." unique_id=1329201796 instance=ExtResource("1_visual")]
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1734628974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.034240574, 0)
+shape = SubResource("BoxShape3D_rl68b")
