@@ -1,0 +1,249 @@
+[gd_scene format=3 uid="uid://llapm8x8m1no"]
+
+[ext_resource type="Script" uid="uid://dutwvgxsnnh58" path="res://scripts/ui/MainMenu.gd" id="1_mainmenu"]
+[ext_resource type="Texture2D" uid="uid://bmeis1lw41xwg" path="res://assets/kenney_ui-pack-adventure/PNG/Double/banner_classic_curtain.png" id="2_2ysvc"]
+[ext_resource type="FontFile" uid="uid://b4wjlawxflru1" path="res://assets/Fonts/Flavors,Hanalei_Fill,Nabla/Flavors/Flavors-Regular.ttf" id="3_bhu4a"]
+[ext_resource type="Texture2D" uid="uid://dmfa0aana3o74" path="res://assets/kenney_ui-pack-adventure/PNG/Double/button_red.png" id="3_xpiny"]
+[ext_resource type="Texture2D" uid="uid://sriorpoo26x" path="res://assets/kenney_ui-pack-adventure/PNG/Double/button_red_close.png" id="4_bhu4a"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.04, 0.05, 0.08, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rl68b"]
+texture = ExtResource("3_xpiny")
+texture_margin_left = 15.0
+texture_margin_right = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6a8us"]
+texture = ExtResource("4_bhu4a")
+texture_margin_left = 15.0
+texture_margin_right = 15.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+bg_color = Color(0.1, 0.13, 0.18, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.4, 0.6, 0.5)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+bg_color = Color(0.07, 0.09, 0.13, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.5, 0.8, 0.5)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 14
+
+[node name="MainMenu" type="Control" unique_id=470169166]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mainmenu")
+
+[node name="Background" type="Panel" parent="." unique_id=1488349400]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1.0008447, 0.99781203)
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=621282729]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=782514046]
+layout_mode = 2
+theme_override_constants/separation = 80
+alignment = 1
+
+[node name="TitleBox" type="VBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=1947229680]
+layout_mode = 2
+theme_override_constants/separation = -100
+
+[node name="BannerClassicCurtain" type="TextureRect" parent="CenterContainer/VBoxContainer/TitleBox" unique_id=497990859]
+layout_mode = 2
+texture = ExtResource("2_2ysvc")
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/VBoxContainer/TitleBox" unique_id=1593210051]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+theme_override_fonts/font = ExtResource("3_bhu4a")
+theme_override_font_sizes/font_size = 48
+text = "GRAVE KILLER"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/VBoxContainer/TitleBox" unique_id=1819112389]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.75, 0.9, 1)
+theme_override_font_sizes/font_size = 15
+text = "MEGA BONK ROGUELITE"
+horizontal_alignment = 1
+
+[node name="MenuButtons" type="VBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=186211938]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 12
+
+[node name="PlayButton" type="Button" parent="CenterContainer/VBoxContainer/MenuButtons" unique_id=2110425947]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxTexture_rl68b")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_6a8us")
+text = "PLAY"
+
+[node name="CodexButton" type="Button" parent="CenterContainer/VBoxContainer/MenuButtons" unique_id=723735251]
+visible = false
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "UPGRADES CODEX"
+
+[node name="SettingsButton" type="Button" parent="CenterContainer/VBoxContainer/MenuButtons" unique_id=52825026]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxTexture_rl68b")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_6a8us")
+text = "Settings"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/VBoxContainer/MenuButtons" unique_id=1984975785]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxTexture_rl68b")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_6a8us")
+text = "Quit"
+
+[node name="CodexModal" type="PanelContainer" parent="." unique_id=89646784]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -240.0
+offset_right = 320.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="Margin" type="MarginContainer" parent="CodexModal" unique_id=374961143]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="CodexModal/Margin" unique_id=1408790218]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="Label" parent="CodexModal/Margin/VBox" unique_id=1800261390]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+theme_override_font_sizes/font_size = 20
+text = "UPGRADES CODEX"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="CodexModal/Margin/VBox" unique_id=188026776]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CodexList" type="VBoxContainer" parent="CodexModal/Margin/VBox/Scroll" unique_id=771636344]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="CodexCloseButton" type="Button" parent="CodexModal/Margin/VBox" unique_id=197421665]
+custom_minimum_size = Vector2(120, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "CLOSE"
+
+[node name="SettingsModal" type="PanelContainer" parent="." unique_id=1211896284]
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -140.0
+offset_right = 200.0
+offset_bottom = 140.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="Margin" type="MarginContainer" parent="SettingsModal" unique_id=1756625971]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="SettingsModal/Margin" unique_id=941212730]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="Label" parent="SettingsModal/Margin/VBox" unique_id=232213550]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.8, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="VolBox" type="VBoxContainer" parent="SettingsModal/Margin/VBox" unique_id=88982125]
+layout_mode = 2
+
+[node name="VolLabel" type="Label" parent="SettingsModal/Margin/VBox/VolBox" unique_id=443967233]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Master Volume"
+
+[node name="MasterSlider" type="HSlider" parent="SettingsModal/Margin/VBox/VolBox" unique_id=378680600]
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.8
+
+[node name="Spacer" type="Control" parent="SettingsModal/Margin/VBox" unique_id=956747072]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SettingsCloseButton" type="Button" parent="SettingsModal/Margin/VBox" unique_id=1761912068]
+custom_minimum_size = Vector2(110, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "CLOSE"

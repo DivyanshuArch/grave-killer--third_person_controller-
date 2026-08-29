@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="MapDatabase" format=3 uid="uid://dopc02vidbk1q"]
+
+[ext_resource type="Script" uid="uid://c1pshn0e8me38" path="res://scripts/resources/MapDatabase.gd" id="1_j3nhf"]
+
+[resource]
+script = ExtResource("1_j3nhf")

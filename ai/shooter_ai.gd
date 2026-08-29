@@ -4,11 +4,11 @@ extends AIAgent
 @export_group("Shooter Stats")
 @export var preferred_distance_min: float = 3.5
 @export var preferred_distance_max: float = 11.0
-@export var burst_count: int = 3
-@export var burst_interval: float = 0.13
-@export var attack_cooldown: float = 1.6
-@export var bullet_damage: float = 12.0
-@export var strafe_speed_scale: float = 3.5
+@export var burst_count: int = 2
+@export var burst_interval: float = 0.16
+@export var attack_cooldown: float = 2.2
+@export var bullet_damage: float = 5.0
+@export var strafe_speed_scale: float = 2.8
 
 @export_group("Prefabs & Audio")
 @export var projectile_prefab: PackedScene = preload("res://prefabs/vfx/EnemyProjectile.tscn")

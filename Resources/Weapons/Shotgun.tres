@@ -3,19 +3,20 @@
 [ext_resource type="Script" uid="uid://cbsuqbdb0vl7e" path="res://scripts/WeaponResource.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://q7jvh52m73ug" path="res://assets/icons/shotgun.svg" id="2_icon"]
 [ext_resource type="PackedScene" uid="uid://cx6m1q2w3e4r6" path="res://prefabs/weapons/blaster_e.tscn" id="3_scene"]
-[ext_resource type="AudioStream" path="res://assets/audio/weapons/shotgun_fire.wav" id="4_snd"]
-[ext_resource type="AudioStream" path="res://assets/audio/weapons/reload_start.wav" id="5_rel1"]
-[ext_resource type="AudioStream" path="res://assets/audio/weapons/reload_finish.wav" id="6_rel2"]
-[ext_resource type="AudioStream" path="res://assets/audio/weapons/empty_click.wav" id="7_empty"]
+[ext_resource type="AudioStream" uid="uid://21s416wl3wo0" path="res://assets/audio/weapons/shotgun_fire.wav" id="4_snd"]
+[ext_resource type="AudioStream" uid="uid://bu5pykrtvtxpe" path="res://assets/audio/weapons/reload_start.wav" id="5_rel1"]
+[ext_resource type="AudioStream" uid="uid://ldiy26hpflmq" path="res://assets/audio/weapons/reload_finish.wav" id="6_rel2"]
+[ext_resource type="AudioStream" uid="uid://ckbq3bcui3ite" path="res://assets/audio/weapons/empty_click.wav" id="7_empty"]
 
 [resource]
 script = ExtResource("1_script")
 weapon_name = "Scatter Blaster"
 icon = ExtResource("2_icon")
 weapon_scene = ExtResource("3_scene")
-damage = 12.0
+damage = 50.0
 fire_rate = 0.75
 range_distance = 35.0
+is_automatic = true
 pellets = 6
 spread_angle_degrees = 5.5
 magazine_size = 8

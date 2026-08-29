@@ -1,0 +1,60 @@
+[gd_scene format=3 uid="uid://dwi7f0fhd7d6w"]
+
+[ext_resource type="Script" uid="uid://bpgxar5em1kk4" path="res://scripts/ui/UpgradeChoiceUI.gd" id="1_upchoice"]
+[ext_resource type="Texture2D" uid="uid://d0k3n2fvjbaio" path="res://assets/kenney_ui-pack-adventure/Vector/banner_hanging.svg" id="2_6jicx"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.03, 0.04, 0.07, 0.88)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ivj8e"]
+texture = ExtResource("2_6jicx")
+texture_margin_left = 25.0
+texture_margin_top = 25.0
+texture_margin_right = 25.0
+texture_margin_bottom = 25.0
+
+[node name="UpgradeChoiceUI" type="Control" unique_id=1628882745]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_upchoice")
+
+[node name="BackgroundDim" type="Panel" parent="." unique_id=325714]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1349997518]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=109996799]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=2098974498]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+theme_override_font_sizes/font_size = 28
+theme_override_styles/normal = SubResource("StyleBoxTexture_ivj8e")
+text = "LEVEL UP • SELECT UPGRADE"
+horizontal_alignment = 1
+
+[node name="CardsContainer" type="HBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=2138164583]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1

@@ -1,0 +1,147 @@
+[gd_scene format=3 uid="uid://dm40wflp2arye"]
+
+[ext_resource type="Script" uid="uid://brpnragun2qya" path="res://scripts/ui/MapSelectMenu.gd" id="1_mapselect"]
+[ext_resource type="Texture2D" uid="uid://dtx51n62s4ntm" path="res://assets/kenney_ui-pack-adventure/Vector/pattern_diagonal_grey_small.svg" id="2_ywq1b"]
+[ext_resource type="Texture2D" uid="uid://d0k3n2fvjbaio" path="res://assets/kenney_ui-pack-adventure/Vector/banner_hanging.svg" id="3_gpd0p"]
+[ext_resource type="Texture2D" uid="uid://cdtpkm3rf18yn" path="res://assets/kenney_ui-pack-adventure/Vector/button_red.svg" id="4_rwwev"]
+[ext_resource type="Texture2D" uid="uid://6e5txy76dm3l" path="res://assets/kenney_ui-pack-adventure/Vector/button_grey.svg" id="5_cu0nd"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_xxosy"]
+texture = ExtResource("2_ywq1b")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_oua75"]
+texture = ExtResource("3_gpd0p")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_11l5j"]
+texture = ExtResource("4_rwwev")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_hcqpp"]
+texture = ExtResource("5_cu0nd")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_1ohht"]
+texture = ExtResource("4_rwwev")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[node name="MapSelectMenu" type="Control" unique_id=579924628]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mapselect")
+
+[node name="Background" type="Panel" parent="." unique_id=226932248]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_xxosy")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1694089679]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=563521494]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1965552373]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(1, 0.9, 0.3, 1)
+theme_override_font_sizes/font_size = 26
+theme_override_styles/normal = SubResource("StyleBoxTexture_oua75")
+text = "SELECT MAP & INTENSITY"
+horizontal_alignment = 1
+
+[node name="DifficultyPanel" type="PanelContainer" parent="MarginContainer/VBoxContainer" unique_id=2002922142]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/panel = SubResource("StyleBoxTexture_11l5j")
+
+[node name="Margin" type="MarginContainer" parent="MarginContainer/VBoxContainer/DifficultyPanel" unique_id=571909547]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="MarginContainer/VBoxContainer/DifficultyPanel/Margin" unique_id=2056806099]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DiffButtonsRow" type="HBoxContainer" parent="MarginContainer/VBoxContainer/DifficultyPanel/Margin/VBox" unique_id=965930712]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="CasualBtn" type="Button" parent="MarginContainer/VBoxContainer/DifficultyPanel/Margin/VBox/DiffButtonsRow" unique_id=1833415111]
+custom_minimum_size = Vector2(120, 34)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_hcqpp")
+text = "CASUAL"
+
+[node name="NormalBtn" type="Button" parent="MarginContainer/VBoxContainer/DifficultyPanel/Margin/VBox/DiffButtonsRow" unique_id=352619325]
+custom_minimum_size = Vector2(120, 34)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_hcqpp")
+text = "NORMAL"
+
+[node name="HardcoreBtn" type="Button" parent="MarginContainer/VBoxContainer/DifficultyPanel/Margin/VBox/DiffButtonsRow" unique_id=810116621]
+custom_minimum_size = Vector2(120, 34)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_hcqpp")
+text = "HARDCORE"
+
+[node name="MadnessBtn" type="Button" parent="MarginContainer/VBoxContainer/DifficultyPanel/Margin/VBox/DiffButtonsRow" unique_id=1267152143]
+custom_minimum_size = Vector2(120, 34)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_hcqpp")
+text = "MADNESS"
+
+[node name="DiffDescLabel" type="Label" parent="MarginContainer/VBoxContainer/DifficultyPanel/Margin/VBox" unique_id=60665320]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.82, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+text = "Standard balanced survivor experience."
+horizontal_alignment = 1
+
+[node name="MapsContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer" unique_id=1693930669]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="BackButton" type="Button" parent="MarginContainer/VBoxContainer" unique_id=731659879]
+custom_minimum_size = Vector2(140, 38)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_styles/normal = SubResource("StyleBoxTexture_1ohht")
+text = "← BACK"

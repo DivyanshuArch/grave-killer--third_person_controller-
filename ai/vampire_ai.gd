@@ -2,15 +2,15 @@ class_name VampireAI
 extends AIAgent
 
 @export_group("Vampire Stats")
-@export var dash_speed: float = 13.0
+@export var dash_speed: float = 11.0
 @export var attack_range: float = 1.95
 @export var surround_radius: float = 0.75
-@export var dash_trigger_distance_min: float = 3.5
-@export var dash_trigger_distance_max: float = 12.0
-@export var attack_damage: float = 24.0
-@export var lifesteal_amount: float = 16.0
-@export var dash_cooldown: float = 3.5
-@export var attack_cooldown: float = 0.9
+@export var dash_trigger_distance_min: float = 4.0
+@export var dash_trigger_distance_max: float = 11.0
+@export var attack_damage: float = 8.0
+@export var lifesteal_amount: float = 8.0
+@export var dash_cooldown: float = 4.5
+@export var attack_cooldown: float = 1.2
 
 @export_group("Blood Rush Settings")
 @export var blood_rush_duration: float = 3.0

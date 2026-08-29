@@ -1,25 +1,20 @@
 [gd_scene format=3 uid="uid://bgunhud00123"]
 
-[ext_resource type="Script" uid="uid://dhudscript001" path="res://scripts/ui/GunHUD.gd" id="1_hud"]
-[ext_resource type="Script" uid="uid://dcrosshairdraw01" path="res://scripts/ui/CrosshairDraw.gd" id="2_crosshair"]
+[ext_resource type="Script" uid="uid://cp22e3urlab6p" path="res://scripts/ui/GunHUD.gd" id="1_hud"]
+[ext_resource type="Script" uid="uid://xe8ilyx7785" path="res://scripts/ui/CrosshairDraw.gd" id="2_crosshair"]
+[ext_resource type="Texture2D" uid="uid://bdgyf88jfs34a" path="res://assets/kenney_ui-pack-adventure/Vector/panel_brown_dark.svg" id="3_dwk4d"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-bg_color = Color(0.04, 0.07, 0.12, 0.8)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.2, 0.6, 0.9, 0.5)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-shadow_color = Color(0, 0, 0, 0.4)
-shadow_size = 6
+[sub_resource type="LabelSettings" id="LabelSettings_pickup"]
+font_color = Color(0.3, 1, 0.5, 1)
+outline_size = 3
+outline_color = Color(0, 0, 0, 0.9)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rkwd0"]
+texture = ExtResource("3_dwk4d")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_wname"]
 font_size = 13
@@ -29,41 +24,32 @@ outline_color = Color(0, 0, 0, 0.6)
 
 [sub_resource type="LabelSettings" id="LabelSettings_mag"]
 font_size = 32
-font_color = Color(1, 1, 1, 1)
 outline_size = 4
 outline_color = Color(0, 0, 0, 0.8)
 
 [sub_resource type="LabelSettings" id="LabelSettings_reserve"]
-font_size = 16
 font_color = Color(0.7, 0.8, 0.9, 0.85)
 outline_size = 2
 outline_color = Color(0, 0, 0, 0.6)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
-bg_color = Color(0.1, 0.15, 0.22, 0.8)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y2e1j"]
+bg_color = Color(0.9471994, 0.9471994, 0.9471994, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
-bg_color = Color(0.25, 0.85, 1, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rpgmv"]
+bg_color = Color(0.36078432, 0.63529414, 0.8784314, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_bottom = 2
 
 [sub_resource type="LabelSettings" id="LabelSettings_reload"]
 font_size = 12
 font_color = Color(1, 0.85, 0.2, 1)
 outline_size = 2
 outline_color = Color(0, 0, 0, 0.8)
-
-[sub_resource type="LabelSettings" id="LabelSettings_pickup"]
-font_size = 16
-font_color = Color(0.3, 1, 0.5, 1)
-outline_size = 3
-outline_color = Color(0, 0, 0, 0.9)
 
 [node name="GunHUD" type="Control" unique_id=18273645]
 layout_mode = 3
@@ -132,13 +118,13 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -230.0
-offset_top = -110.0
+offset_top = -157.0
 offset_right = -24.0
 offset_bottom = -24.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+theme_override_styles/panel = SubResource("StyleBoxTexture_rkwd0")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="WeaponCard" unique_id=69483726]
 layout_mode = 2
@@ -178,10 +164,10 @@ vertical_alignment = 2
 [node name="MagBar" type="ProgressBar" parent="WeaponCard/VBoxContainer" unique_id=33445566]
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+theme_override_styles/background = SubResource("StyleBoxFlat_y2e1j")
+theme_override_styles/fill = SubResource("StyleBoxFlat_rpgmv")
 max_value = 15.0
-value = 15.0
+value = 13.27
 show_percentage = false
 
 [node name="ReloadStatus" type="Label" parent="WeaponCard/VBoxContainer" unique_id=44556677]

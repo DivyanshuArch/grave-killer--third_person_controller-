@@ -1,0 +1,132 @@
+[gd_scene format=3 uid="uid://ces5ff8pjqwfg"]
+
+[ext_resource type="Script" uid="uid://bfvj518rq0di3" path="res://scripts/ui/GameOverUI.gd" id="1_gameover"]
+[ext_resource type="Texture2D" uid="uid://bdgyf88jfs34a" path="res://assets/kenney_ui-pack-adventure/Vector/panel_brown_dark.svg" id="2_j2wc3"]
+[ext_resource type="Texture2D" uid="uid://d0k3n2fvjbaio" path="res://assets/kenney_ui-pack-adventure/Vector/banner_hanging.svg" id="3_gpyf5"]
+[ext_resource type="Texture2D" uid="uid://cdtpkm3rf18yn" path="res://assets/kenney_ui-pack-adventure/Vector/button_red.svg" id="4_kf57w"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.03, 0.04, 0.07, 0.9)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_e2per"]
+texture = ExtResource("2_j2wc3")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6a8us"]
+texture = ExtResource("3_gpyf5")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6fyqx"]
+texture = ExtResource("4_kf57w")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[node name="GameOverUI" type="Control" unique_id=242076372]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_gameover")
+
+[node name="BackgroundDim" type="Panel" parent="." unique_id=290822606]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=226535794]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1819982293]
+custom_minimum_size = Vector2(440, 360)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_e2per")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=1446725606]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=2082298153]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1179694337]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9411765, 0.81960785, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxTexture_6a8us")
+text = "RUN FINISHED"
+horizontal_alignment = 1
+
+[node name="StatsBox" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1500820941]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TimeSurvivedLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StatsBox" unique_id=737775163]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.88, 0.92, 1)
+theme_override_font_sizes/font_size = 15
+text = "Time Survived: 00:00"
+horizontal_alignment = 1
+
+[node name="KillsCountLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StatsBox" unique_id=325087229]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.88, 0.92, 1)
+theme_override_font_sizes/font_size = 15
+text = "Enemies Bonked: 0"
+horizontal_alignment = 1
+
+[node name="FinalLevelLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StatsBox" unique_id=537463161]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.88, 0.92, 1)
+theme_override_font_sizes/font_size = 15
+text = "Final Level: LV 1"
+horizontal_alignment = 1
+
+[node name="UpgradesCountLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/StatsBox" unique_id=338419405]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.88, 0.92, 1)
+theme_override_font_sizes/font_size = 15
+text = "Upgrades Collected: 0"
+horizontal_alignment = 1
+
+[node name="ButtonsRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=413930053]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="RestartButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ButtonsRow" unique_id=36698685]
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_6fyqx")
+text = "PLAY AGAIN"
+
+[node name="MenuButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ButtonsRow" unique_id=1950243287]
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_6fyqx")
+text = "Menu"

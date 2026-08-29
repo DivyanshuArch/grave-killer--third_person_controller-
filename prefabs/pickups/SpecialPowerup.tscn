@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://cg8apit0jvtjs"]
+
+[ext_resource type="Script" path="res://scripts/pickups/SpecialPowerup.gd" id="1_powerup"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_1"]
+radius = 0.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_glow"]
+shading_mode = 0
+albedo_color = Color(1, 0.7, 0.1, 1)
+
+[sub_resource type="PrismMesh" id="PrismMesh_1"]
+material = SubResource("StandardMaterial3D_glow")
+size = Vector3(0.45, 0.45, 0.45)
+
+[node name="SpecialPowerup" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_powerup")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_1")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("PrismMesh_1")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.7, 0.2, 1)
+light_energy = 3.0
+omni_range = 4.5

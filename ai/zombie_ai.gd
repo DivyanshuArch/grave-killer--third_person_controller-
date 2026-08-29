@@ -9,16 +9,16 @@ extends AIAgent
 
 @export_group("Combat & Surrounding Settings")
 @export var attack_range: float = 1.95
-@export var attack_damage: float = 18.0
-@export var attack_cooldown: float = 0.85
+@export var attack_damage: float = 7.0
+@export var attack_cooldown: float = 1.05
 @export var surround_radius: float = 0.75
-@export var lunge_speed: float = 2.4
+@export var lunge_speed: float = 2.0
 @export var attack_sound: AudioStream = preload("res://assets/audio/player/jump.wav")
 
 @export_group("Enrage / Berserk Settings")
-@export var enrage_health_threshold: float = 0.4 # Below 40% health
-@export var enrage_speed_multiplier: float = 1.45
-@export var enrage_attack_cooldown: float = 0.48
+@export var enrage_health_threshold: float = 0.35 # Below 35% health
+@export var enrage_speed_multiplier: float = 1.3
+@export var enrage_attack_cooldown: float = 0.65
 @export var enrage_sound: AudioStream = preload("res://assets/audio/weapons/cannon_fire.wav")
 
 @export_group("Audio")
@@ -29,17 +29,17 @@ extends AIAgent
 ]
 
 var is_enraged: bool = false
-var original_walk_speed: float = 2.6
-var original_sprint_speed: float = 4.4
+var original_walk_speed: float = 2.2
+var original_sprint_speed: float = 3.6
 
 func _ready() -> void:
 	add_to_group("enemy")
 	add_to_group("zombies")
 	separation_group = "zombies"
 	separation_radius = 0.85
-	detection_range = 15.0
-	walk_speed = 2.6
-	sprint_speed = 4.4
+	detection_range = 14.0
+	walk_speed = 2.2
+	sprint_speed = 3.6
 	original_walk_speed = walk_speed
 	original_sprint_speed = sprint_speed
 

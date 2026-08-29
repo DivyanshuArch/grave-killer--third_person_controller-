@@ -1,0 +1,215 @@
+[gd_scene format=3 uid="uid://cncs2r3suw5vw"]
+
+[ext_resource type="Script" uid="uid://bxdimvj2n4q0i" path="res://scripts/ui/RogueliteHUD.gd" id="1_roguehud"]
+[ext_resource type="Texture2D" uid="uid://cxqt5vitjn5db" path="res://assets/kenney_ui-pack-adventure/Vector/progress_green_border.svg" id="3_rtwc8"]
+[ext_resource type="Texture2D" uid="uid://o6xu7t1p74ad" path="res://assets/kenney_ui-pack-adventure/Vector/panel_grey_bolts_green.svg" id="4_dhodd"]
+[ext_resource type="Texture2D" uid="uid://6e5txy76dm3l" path="res://assets/kenney_ui-pack-adventure/Vector/button_grey.svg" id="5_0bssp"]
+[ext_resource type="Texture2D" uid="uid://dqa5xlqic02mq" path="res://assets/kenney_ui-pack-adventure/Vector/progress_transparent.svg" id="6_e3iss"]
+[ext_resource type="Texture2D" uid="uid://mjus41a5j6ws" path="res://assets/kenney_ui-pack-adventure/Vector/progress_red.svg" id="7_j8ro1"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_o0a0r"]
+texture = ExtResource("6_e3iss")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_m3ie4"]
+texture = ExtResource("3_rtwc8")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_3wlsb"]
+texture = ExtResource("4_dhodd")
+texture_margin_left = 45.0
+texture_margin_top = 20.0
+texture_margin_right = 45.0
+texture_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
+bg_color = Color(0.06, 0.08, 0.12, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.8, 0.2, 0.8)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 8
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_csaq8"]
+texture = ExtResource("5_0bssp")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rw35d"]
+texture = ExtResource("6_e3iss")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_px486"]
+texture = ExtResource("7_j8ro1")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+
+[node name="RogueliteHUD" type="Control" unique_id=1805216580]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_roguehud")
+
+[node name="XPBar" type="ProgressBar" parent="." unique_id=1942148409]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 64.0
+offset_top = 8.0
+offset_right = -64.0
+offset_bottom = 25.0
+grow_horizontal = 2
+theme_override_styles/background = SubResource("StyleBoxTexture_o0a0r")
+theme_override_styles/fill = SubResource("StyleBoxTexture_m3ie4")
+show_percentage = false
+
+[node name="TopCenterCapsule" type="PanelContainer" parent="." unique_id=980959264]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -190.0
+offset_top = 31.0
+offset_right = 190.0
+offset_bottom = 95.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_3wlsb")
+
+[node name="Margin" type="MarginContainer" parent="TopCenterCapsule" unique_id=619416453]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+
+[node name="HBox" type="HBoxContainer" parent="TopCenterCapsule/Margin" unique_id=77053114]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="LevelLabel" type="Label" parent="TopCenterCapsule/Margin/HBox" unique_id=729877635]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.9, 0.65, 1)
+theme_override_font_sizes/font_size = 15
+text = "LV 1"
+
+[node name="VSep1" type="VSeparator" parent="TopCenterCapsule/Margin/HBox" unique_id=369173628]
+layout_mode = 2
+
+[node name="TimerLabel" type="Label" parent="TopCenterCapsule/Margin/HBox" unique_id=162229681]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.4, 1)
+theme_override_font_sizes/font_size = 18
+text = "00:00"
+
+[node name="VSep2" type="VSeparator" parent="TopCenterCapsule/Margin/HBox" unique_id=906003751]
+layout_mode = 2
+
+[node name="KillsLabel" type="Label" parent="TopCenterCapsule/Margin/HBox" unique_id=1272856431]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.4, 0.45, 1)
+theme_override_font_sizes/font_size = 15
+text = "💀 0"
+
+[node name="VSep3" type="VSeparator" parent="TopCenterCapsule/Margin/HBox" unique_id=756280042]
+layout_mode = 2
+
+[node name="DiffLabel" type="Label" parent="TopCenterCapsule/Margin/HBox" unique_id=1037356318]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.8, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "NORMAL"
+
+[node name="UpgradesTray" type="HBoxContainer" parent="." unique_id=729501663]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 18.0
+offset_right = 450.0
+offset_bottom = 58.0
+theme_override_constants/separation = 6
+
+[node name="EventBanner" type="PanelContainer" parent="." unique_id=1990374140]
+visible = false
+custom_minimum_size = Vector2(400, 48)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_top = 70.0
+offset_right = 220.0
+offset_bottom = 118.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
+
+[node name="BannerMargin" type="MarginContainer" parent="EventBanner" unique_id=237516093]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_right = 16
+
+[node name="BannerText" type="Label" parent="EventBanner/BannerMargin" unique_id=1900621834]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
+theme_override_font_sizes/font_size = 17
+text = "⚠️ WARNING: ZOMBIE SWARM INCOMING!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomLeftContainer" type="PanelContainer" parent="." unique_id=1606530171]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -68.0
+offset_right = 230.0
+offset_bottom = -20.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxTexture_csaq8")
+
+[node name="Margin" type="MarginContainer" parent="BottomLeftContainer" unique_id=646948008]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 6
+
+[node name="VBox" type="VBoxContainer" parent="BottomLeftContainer/Margin" unique_id=1555844010]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="PlayerHealthText" type="Label" parent="BottomLeftContainer/Margin/VBox" unique_id=887144264]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.92, 0.95, 1)
+theme_override_font_sizes/font_size = 12
+text = "HP 150 / 150"
+
+[node name="PlayerHealthBar" type="ProgressBar" parent="BottomLeftContainer/Margin/VBox" unique_id=1289347582]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxTexture_rw35d")
+theme_override_styles/fill = SubResource("StyleBoxTexture_px486")
+value = 50.0
+show_percentage = false

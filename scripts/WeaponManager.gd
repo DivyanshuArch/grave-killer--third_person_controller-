@@ -36,8 +36,11 @@ var sfx_audio_player: AudioStreamPlayer
 # Raycast Node References
 var camera_raycast: RayCast3D = null
 var hand_raycast: RayCast3D = null
+var upgrade_manager: UpgradeManager = null
 
 func _ready() -> void:
+	if not upgrade_manager and get_parent():
+		upgrade_manager = get_parent().find_child("UpgradeManager", true, false) as UpgradeManager
 	# Ensure Fire Timer
 	fire_timer = $ShootTimer if has_node("ShootTimer") else Timer.new()
 	if not has_node("ShootTimer"):
@@ -215,7 +218,10 @@ func start_reload() -> void:
 		return
 
 	is_reloading = true
-	reload_timer.start(current_weapon.reload_time)
+	var rtime: float = current_weapon.reload_time
+	if upgrade_manager and upgrade_manager.reload_speed_multiplier > 0.0:
+		rtime /= maxf(0.1, upgrade_manager.reload_speed_multiplier)
+	reload_timer.start(rtime)
 
 	# Play Reload Start SFX
 	if current_weapon.reload_start_sound:
@@ -223,7 +229,7 @@ func start_reload() -> void:
 		reload_audio_player.pitch_scale = randf_range(0.97, 1.03)
 		reload_audio_player.play()
 
-	reload_started.emit(current_weapon.reload_time)
+	reload_started.emit(rtime)
 
 
 func _on_reload_timer_timeout() -> void:
@@ -265,7 +271,10 @@ func shoot() -> void:
 			start_reload()
 		return
 
-	fire_timer.start(current_weapon.fire_rate)
+	var frate: float = current_weapon.fire_rate
+	if upgrade_manager and upgrade_manager.fire_rate_multiplier > 0.0:
+		frate /= maxf(0.1, upgrade_manager.fire_rate_multiplier)
+	fire_timer.start(frate)
 	ammo_changed.emit(current_weapon.current_magazine, current_weapon.current_reserve_ammo)
 	weapon_fired.emit(current_weapon)
 
@@ -332,12 +341,14 @@ func shoot() -> void:
 			cam_hit_pos = ray_origin + ray_normal * max_range
 
 	# 2. GUN RAYCAST & HIT CONFIRMATION
-	var pellets_count: int = maxi(1, current_weapon.pellets)
+	var extra_p: int = upgrade_manager.extra_projectiles if upgrade_manager else 0
+	var pellets_count: int = maxi(1, current_weapon.pellets + extra_p)
 
 	for i in range(pellets_count):
 		var target_point := cam_hit_pos
-		if current_weapon.spread_angle_degrees > 0.0:
-			var spread_rad: float = deg_to_rad(current_weapon.spread_angle_degrees)
+		if current_weapon.spread_angle_degrees > 0.0 or extra_p > 0:
+			var base_spread_deg: float = maxf(current_weapon.spread_angle_degrees, 1.8 if extra_p > 0 else 0.0)
+			var spread_rad: float = deg_to_rad(base_spread_deg)
 			var rand_x: float = randf_range(-spread_rad, spread_rad)
 			var rand_y: float = randf_range(-spread_rad, spread_rad)
 			var dist: float = muzzle_pos.distance_to(cam_hit_pos)
@@ -348,6 +359,7 @@ func shoot() -> void:
 
 		var gun_query := PhysicsRayQueryParameters3D.create(muzzle_pos, gun_ray_end, collision_mask)
 		gun_query.exclude = exclude_rids
+
 		var gun_hit := space_state.intersect_ray(gun_query)
 
 		if not gun_hit.is_empty():
@@ -361,12 +373,17 @@ func shoot() -> void:
 				# Spawn blood particles ONLY when hitting an enemy or zombie
 				spawn_blood_splatter(hit_pos, hit_norm)
 
+				var calc: Dictionary = upgrade_manager.calculate_hit_damage(current_weapon.damage) if upgrade_manager else {"damage": current_weapon.damage, "is_crit": false, "knockback": 1.0}
+				var final_dmg: float = calc.damage * RunSettings.get_multipliers().get("player_dmg_mult", 1.0)
+				var is_crit: bool = calc.is_crit
+				var kb: float = calc.knockback
+
 				if gun_collider is HitboxComponent:
-					gun_collider.take_damage(current_weapon.damage)
-					hit_registered.emit(gun_collider, current_weapon.damage)
+					gun_collider.take_damage(final_dmg, get_parent(), is_crit, kb)
+					hit_registered.emit(gun_collider, final_dmg)
 				elif gun_collider.has_method("take_damage"):
-					gun_collider.take_damage(current_weapon.damage)
-					hit_registered.emit(gun_collider, current_weapon.damage)
+					gun_collider.take_damage(final_dmg, get_parent(), is_crit, kb)
+					hit_registered.emit(gun_collider, final_dmg)
 			else:
 				# Spawn sparks and bullet hole decal on walls, floors, and static environment
 				spawn_impact_and_decal(hit_pos, hit_norm)

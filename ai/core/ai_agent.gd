@@ -17,9 +17,17 @@ static var global_debug_ranges_enabled: bool = false
 
 @export_group("Base VFX & Audio")
 @export var blood_vfx_prefab: PackedScene = preload("res://prefabs/vfx/BloodSplatter.tscn")
+@export var xp_gem_prefab: PackedScene = preload("res://prefabs/pickups/XPGem.tscn")
+@export var ammo_pickup_prefab: PackedScene = preload("res://prefabs/AmmoPickup.tscn")
+@export var health_pickup_prefab: PackedScene = preload("res://prefabs/pickups/HealthPickup.tscn")
+@export var loot_burst_vfx_prefab: PackedScene = preload("res://prefabs/vfx/LootBurstVFX.tscn")
+@export var damage_number_prefab: PackedScene = preload("res://prefabs/ui/DamageNumber3D.tscn")
+@export var base_xp_value: int = 1
+@export var ammo_drop_chance: float = 0.30
+@export var health_drop_chance: float = 0.25
 @export var hit_sound: AudioStream = preload("res://assets/audio/vfx/hit_impact.wav")
 @export var death_sound: AudioStream = null
-@export var death_despawn_delay: float = 4.0
+@export var death_despawn_delay: float = 3.0
 
 @export_group("Debug Settings")
 @export var debug_show_detection_range: bool = false
@@ -43,7 +51,14 @@ var target_bias_offset: float = 0.0
 var is_dead: bool = false
 var step_climb_cooldown: float = 0.0
 
+var nav_update_timer: float = 0.0
+var nav_update_interval: float = 0.25
+var cached_separation_force: Vector3 = Vector3.ZERO
+var separation_timer: float = 0.0
+
 func _ready() -> void:
+	nav_update_timer = randf_range(0.0, 0.25)
+	separation_timer = randf_range(0.0, 0.15)
 	floor_max_angle = deg_to_rad(65.0)
 	floor_snap_length = 0.45
 	floor_constant_speed = true
@@ -59,8 +74,8 @@ func _ready() -> void:
 	# Audio player setup
 	sfx_player = AudioStreamPlayer3D.new()
 	sfx_player.name = "AgentSFXPlayer"
-	sfx_player.max_distance = 35.0
-	sfx_player.unit_size = 6.0
+	sfx_player.max_distance = 30.0
+	sfx_player.unit_size = 5.0
 	add_child(sfx_player)
 
 	# Health component setup
@@ -78,24 +93,25 @@ func _ready() -> void:
 
 	# Navigation agent setup
 	if nav_agent:
-		nav_agent.path_desired_distance = 0.5
-		nav_agent.target_desired_distance = 0.6
-		nav_agent.path_max_distance = 6.0
+		nav_agent.path_desired_distance = 0.6
+		nav_agent.target_desired_distance = 0.7
+		nav_agent.path_max_distance = 8.0
 		nav_agent.path_height_offset = 0.0
-		nav_agent.path_postprocessing = NavigationPathQueryParameters3D.PATH_POSTPROCESSING_CORRIDORFUNNEL
 		nav_agent.avoidance_enabled = false
 
 	find_best_target()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Toggle global debug range visualization with F3 key
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
 		global_debug_ranges_enabled = not global_debug_ranges_enabled
 
 
 func _process(_delta: float) -> void:
-	_update_debug_visualizer()
+	if debug_show_detection_range or global_debug_ranges_enabled:
+		_update_debug_visualizer()
+	elif debug_mesh_instance and debug_mesh_instance.visible:
+		debug_mesh_instance.visible = false
 
 
 func _update_debug_visualizer() -> void:
@@ -244,7 +260,10 @@ func find_best_target() -> Node3D:
 
 func get_nav_direction(target_pos: Vector3) -> Vector3:
 	if nav_agent:
-		nav_agent.target_position = target_pos
+		nav_update_timer -= 0.016
+		if nav_update_timer <= 0.0:
+			nav_update_timer = nav_update_interval + randf_range(-0.05, 0.05)
+			nav_agent.target_position = target_pos
 
 		if not nav_agent.is_navigation_finished():
 			var next_p = nav_agent.get_next_path_position()
@@ -263,8 +282,14 @@ func get_nav_direction(target_pos: Vector3) -> Vector3:
 
 
 func get_separation_force(target_dist: float = -1.0) -> Vector3:
+	separation_timer -= 0.016
+	if separation_timer > 0.0:
+		return cached_separation_force
+
+	separation_timer = 0.15 # Update 6.6 times/sec instead of 60 times/sec
 	var force := Vector3.ZERO
 	if separation_group.is_empty():
+		cached_separation_force = force
 		return force
 
 	var group_nodes = get_tree().get_nodes_in_group(separation_group)
@@ -282,15 +307,14 @@ func get_separation_force(target_dist: float = -1.0) -> Vector3:
 				var factor = (separation_radius - d) / separation_radius
 				force += (diff / d) * factor
 
-	# When close to the target, dampen separation so multiple enemies can attack simultaneously
 	if target_dist > 0.0 and target_dist < 2.5:
 		var close_factor = clampf((target_dist - 0.5) / 2.0, 0.15, 1.0)
 		force *= close_factor
 
-	# Clamp separation force
 	if force.length_squared() > 1.0:
 		force = force.normalized()
 
+	cached_separation_force = force
 	return force
 
 
@@ -385,12 +409,27 @@ func get_all_hostiles() -> Array[Node]:
 	return list
 
 
-func take_damage(amount: float, attacker_node: Node = null) -> void:
+func take_damage(amount: float, attacker_node: Node = null, is_crit: bool = false, knockback_force: float = 0.0) -> void:
 	if is_dead:
 		return
 	if attacker_node and attacker_node is Node3D:
 		last_attacker = attacker_node as Node3D
 		find_best_target()
+		
+		# Knockback Impulse
+		if knockback_force > 0.0:
+			var kdir = (global_position - (attacker_node as Node3D).global_position).normalized()
+			kdir.y = 0.25
+			velocity += kdir * knockback_force * 5.0
+
+	# Spawn floating damage number
+	if damage_number_prefab:
+		var dmg_lbl = damage_number_prefab.instantiate() as DamageNumber3D
+		if dmg_lbl:
+			get_tree().root.add_child(dmg_lbl)
+			dmg_lbl.global_position = global_position + Vector3(randf_range(-0.3, 0.3), 1.2 + randf_range(-0.2, 0.2), randf_range(-0.3, 0.3))
+			dmg_lbl.setup(amount, is_crit)
+
 	if health_component:
 		health_component.take_damage(amount)
 	if state_machine:
@@ -444,6 +483,59 @@ func _on_died() -> void:
 
 	if state_machine:
 		state_machine.is_active = false
+
+	# Spawn Loot Burst VFX
+	if loot_burst_vfx_prefab:
+		var burst = loot_burst_vfx_prefab.instantiate() as LootBurstVFX
+		if burst:
+			get_tree().root.add_child(burst)
+			burst.global_position = global_position + Vector3(0, 0.2, 0)
+			var burst_col = Color(0.2, 1.0, 0.4)
+			if base_xp_value >= 100:
+				burst_col = Color(1.0, 0.85, 0.2)
+			elif base_xp_value >= 25:
+				burst_col = Color(0.85, 0.2, 1.0)
+			burst.setup(burst_col)
+
+	# Spawn XP Gem Drop
+	if xp_gem_prefab:
+		var gem = xp_gem_prefab.instantiate() as XPGem
+		if gem:
+			get_tree().root.add_child(gem)
+			gem.global_position = global_position + Vector3(0, 0.4, 0)
+			if base_xp_value >= 100:
+				gem.gem_type = XPGem.GemType.GOLD
+			elif base_xp_value >= 25:
+				gem.gem_type = XPGem.GemType.PURPLE
+			elif base_xp_value >= 5:
+				gem.gem_type = XPGem.GemType.BLUE
+			else:
+				gem.gem_type = XPGem.GemType.GREEN
+
+	# Spawn Ammo Drop Chance
+	if ammo_pickup_prefab and randf() < ammo_drop_chance:
+		var ammo = ammo_pickup_prefab.instantiate() as Node3D
+		if ammo:
+			get_tree().root.add_child(ammo)
+			ammo.global_position = global_position + Vector3(randf_range(-0.5, 0.5), 0.4, randf_range(-0.5, 0.5))
+
+	# Spawn Health Drop Chance
+	if health_pickup_prefab and randf() < health_drop_chance:
+		var hp_drop = health_pickup_prefab.instantiate() as Node3D
+		if hp_drop:
+			get_tree().root.add_child(hp_drop)
+			hp_drop.global_position = global_position + Vector3(randf_range(-0.5, 0.5), 0.4, randf_range(-0.5, 0.5))
+
+	# Notify GameManager of Kill
+	var gm = get_tree().root.find_child("GameManager", true, false)
+	if gm and gm.has_method("record_kill"):
+		gm.record_kill()
+
+	# Notify Attacker Upgrade Manager
+	if is_instance_valid(last_attacker):
+		var up_mgr = last_attacker.find_child("UpgradeManager", true, false)
+		if up_mgr and up_mgr.has_method("on_enemy_killed"):
+			up_mgr.on_enemy_killed(global_position)
 
 	# Despawn timer
 	await get_tree().create_timer(death_despawn_delay).timeout

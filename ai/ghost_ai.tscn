@@ -1,17 +1,19 @@
 [gd_scene format=3 uid="uid://dghostai001"]
 
-[ext_resource type="Script" path="res://ai/ghost_ai.gd" id="1_ghost"]
-[ext_resource type="PackedScene" uid="uid://cg2n52w43q2ev" path="res://assets/kenney_graveyard-kit_5.0/Models/GLB format/character-ghost.glb" id="2_model"]
-[ext_resource type="Script" path="res://scripts/HealthComponent.gd" id="3_health"]
-[ext_resource type="Script" path="res://scripts/HitboxComponent.gd" id="4_hitbox"]
+[ext_resource type="Script" uid="uid://cr3jc3f2bpkyg" path="res://ai/ghost_ai.gd" id="1_ghost"]
+[ext_resource type="PackedScene" uid="uid://dmno3ubdui57c" path="res://assets/kenney_graveyard-kit_5.0/Models/GLB format/character-ghost.glb" id="2_model"]
+[ext_resource type="Script" uid="uid://dw4xrtpb11yvi" path="res://scripts/HealthComponent.gd" id="3_health"]
+[ext_resource type="Script" uid="uid://by7i5117ul5ts" path="res://scripts/HitboxComponent.gd" id="4_hitbox"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ghost"]
 radius = 0.35
 height = 1.2
 
+[sub_resource type="SphereShape3D" id="SphereShape3D_ax2hw"]
+radius = 1.0541809
+
 [node name="GhostAI" type="CharacterBody3D" unique_id=456123789]
 collision_layer = 2
-collision_mask = 1
 script = ExtResource("1_ghost")
 
 [node name="character-ghost" parent="." unique_id=789123456 instance=ExtResource("2_model")]
@@ -23,7 +25,7 @@ shape = SubResource("CapsuleShape3D_ghost")
 
 [node name="HealthComponent" type="Node" parent="." unique_id=654987321]
 script = ExtResource("3_health")
-max_health = 75.0
+max_health = 30.0
 
 [node name="HitboxComponent" type="Area3D" parent="." unique_id=987321654 node_paths=PackedStringArray("health_component")]
 collision_layer = 2
@@ -33,7 +35,7 @@ health_component = NodePath("../HealthComponent")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxComponent" unique_id=147258369]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
-shape = SubResource("CapsuleShape3D_ghost")
+shape = SubResource("SphereShape3D_ax2hw")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=369258147]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
@@ -43,5 +45,4 @@ omni_range = 4.0
 
 [node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=852963741]
 path_desired_distance = 0.5
-target_desired_distance = 1.0
 path_max_distance = 3.0

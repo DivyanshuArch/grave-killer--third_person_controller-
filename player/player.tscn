@@ -8,6 +8,7 @@
 [ext_resource type="Script" uid="uid://cbsuqbdb0vl7e" path="res://scripts/WeaponResource.gd" id="6_yllr7"]
 [ext_resource type="Resource" uid="uid://b123pistol001" path="res://Resources/Weapons/Pistol.tres" id="8_rgyib"]
 [ext_resource type="Resource" uid="uid://b123rifle001" path="res://Resources/Weapons/Rifle.tres" id="9_rifle"]
+[ext_resource type="Resource" uid="uid://b123heavy001" path="res://Resources/Weapons/HeavyCannon.tres" id="10_ebec5"]
 [ext_resource type="Resource" uid="uid://c3yqmt1oemvnk" path="res://Resources/Weapons/Shotgun.tres" id="10_shotgun"]
 [ext_resource type="PackedScene" uid="uid://bgunhud00123" path="res://prefabs/ui/GunHUD.tscn" id="13_gunhud"]
 [ext_resource type="PackedScene" uid="uid://cwheel00123" path="res://prefabs/ui/WeaponWheel.tscn" id="14_weaponwheel"]
@@ -2928,7 +2929,7 @@ gizmo_extents = 1.0
 
 [node name="HealthComponent" type="Node" parent="." unique_id=1889362711]
 script = ExtResource("2_health")
-max_health = 1000000.0
+max_health = 150.0
 
 [node name="HitboxComponent" type="Area3D" parent="." unique_id=1468853228 node_paths=PackedStringArray("health_component")]
 collision_layer = 2
@@ -2942,7 +2943,7 @@ shape = SubResource("CapsuleShape3D_rl68b")
 
 [node name="WeaponManager" type="Node3D" parent="." unique_id=706183846 node_paths=PackedStringArray("camera", "hand_marker")]
 script = ExtResource("4_weapon")
-inventory = Array[ExtResource("6_yllr7")]([ExtResource("8_rgyib"), ExtResource("9_rifle"), ExtResource("10_shotgun")])
+inventory = Array[ExtResource("6_yllr7")]([ExtResource("8_rgyib"), ExtResource("9_rifle"), ExtResource("10_shotgun"), ExtResource("10_ebec5")])
 current_weapon = ExtResource("8_rgyib")
 camera = NodePath("../CameraRig/Camera3D")
 hand_marker = NodePath("../character-keeper2/character-keeper/root/torso/arm-right/HandMarker")
@@ -2962,6 +2963,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="HealthBar" type="ProgressBar" parent="HealthUI/Control" unique_id=1302951143]
+visible = false
 layout_mode = 0
 offset_left = 20.0
 offset_top = 20.0

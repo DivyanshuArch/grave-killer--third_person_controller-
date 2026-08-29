@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="grave_killer"
-run/main_scene="uid://humxcepjvj0c"
+run/main_scene="res://scenes/ui/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 
@@ -28,6 +28,10 @@ enabled=PackedStringArray("res://addons/proton_scatter/plugin.cfg")
 [filesystem]
 
 import/blender/enabled=false
+
+[gui]
+
+theme/custom_font="uid://c5en0bon675lr"
 
 [input]
 

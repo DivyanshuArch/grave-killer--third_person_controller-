@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://b2m3xp4gem001"]
+
+[ext_resource type="Script" uid="uid://cpnv1emifji2h" path="res://scripts/pickups/XPGem.gd" id="1_xpgem"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_1"]
+
+[sub_resource type="PrismMesh" id="PrismMesh_1"]
+size = Vector3(0.35, 0.45, 0.35)
+
+[node name="XPGem" type="Area3D" unique_id=1398195334]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_xpgem")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=549980342]
+shape = SubResource("SphereShape3D_1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=845988088]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 0, 0)
+mesh = SubResource("PrismMesh_1")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1361936381]
+light_color = Color(0.2, 1, 0.4, 1)
+light_energy = 1.2
+omni_range = 2.5

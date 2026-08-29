@@ -10,19 +10,19 @@ extends Resource
 @export var scale_multiplier: Vector3 = Vector3.ONE
 
 @export_group("Firing Stats")
-@export var damage: float = 25.0
-@export var fire_rate: float = 0.25 # Delay in seconds between shots
-@export var range_distance: float = 60.0
+@export var damage: float = 35.0
+@export var fire_rate: float = 0.20 # Delay in seconds between shots
+@export var range_distance: float = 65.0
 @export var is_automatic: bool = false
 @export var pellets: int = 1 # Greater than 1 for shotgun spread
 @export var spread_angle_degrees: float = 0.0
 
 @export_group("Ammo & Magazine")
-@export var magazine_size: int = 15
-@export var max_reserve_ammo: int = 90
-@export var current_magazine: int = 15
-@export var current_reserve_ammo: int = 60
-@export var reload_time: float = 1.5
+@export var magazine_size: int = 25
+@export var max_reserve_ammo: int = 400
+@export var current_magazine: int = 25
+@export var current_reserve_ammo: int = 250
+@export var reload_time: float = 1.0
 
 @export_group("Audio & SFX")
 @export var shoot_sound: AudioStream

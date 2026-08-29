@@ -1,0 +1,121 @@
+[gd_scene format=3 uid="uid://c6k8mha3t5iwu"]
+
+[ext_resource type="Script" uid="uid://drbbotahvic5v" path="res://scripts/ui/PauseMenu.gd" id="1_pause"]
+[ext_resource type="Texture2D" uid="uid://cdtpkm3rf18yn" path="res://assets/kenney_ui-pack-adventure/Vector/button_red.svg" id="2_5twic"]
+[ext_resource type="Texture2D" uid="uid://d0k3n2fvjbaio" path="res://assets/kenney_ui-pack-adventure/Vector/banner_hanging.svg" id="3_v5pi0"]
+[ext_resource type="Texture2D" uid="uid://6e5txy76dm3l" path="res://assets/kenney_ui-pack-adventure/Vector/button_grey.svg" id="4_cctyv"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.03, 0.04, 0.07, 0.88)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_qhhs1"]
+texture = ExtResource("2_5twic")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_dug4n"]
+texture = ExtResource("3_v5pi0")
+texture_margin_left = 15.0
+texture_margin_top = 15.0
+texture_margin_right = 15.0
+texture_margin_bottom = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_iqj6a"]
+texture = ExtResource("4_cctyv")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[node name="PauseMenu" type="Control" unique_id=1440951310]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_pause")
+
+[node name="BackgroundDim" type="Panel" parent="." unique_id=1988943588]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1840530572]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=848921019]
+custom_minimum_size = Vector2(500, 380)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_qhhs1")
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=1669332769]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=1175290148]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=254264710]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.95, 0.98, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBoxTexture_dug4n")
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="UpgradesTitle" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=529449239]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "ACQUIRED UPGRADES"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=2127774476]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="UpgradesListContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ScrollContainer" unique_id=819848053]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ButtonsRow" type="HBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1014646267]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="ResumeButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ButtonsRow" unique_id=1022059244]
+custom_minimum_size = Vector2(130, 38)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_iqj6a")
+text = "RESUME"
+
+[node name="RestartButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ButtonsRow" unique_id=795949033]
+custom_minimum_size = Vector2(130, 38)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_iqj6a")
+text = "RESTART"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/ButtonsRow" unique_id=121521207]
+custom_minimum_size = Vector2(130, 38)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_iqj6a")
+text = "QUIT"

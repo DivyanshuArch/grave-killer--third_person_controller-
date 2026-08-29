@@ -69,6 +69,7 @@ extends CharacterBody3D
 @onready var weapon_manager: WeaponManager = $WeaponManager if has_node("WeaponManager") else null
 @onready var health_bar: ProgressBar = $HealthUI/Control/HealthBar if has_node("HealthUI/Control/HealthBar") else null
 @onready var weapon_wheel: WeaponWheel = find_child("WeaponWheel", true, false) as WeaponWheel
+var upgrade_manager: UpgradeManager = null
 
 var bleedout_bar_3d: WorldProgressBar3D
 var downed_bleedout_timer: float = 20.0
@@ -114,6 +115,15 @@ func _ready() -> void:
 	floor_snap_length = 0.4
 	floor_constant_speed = true
 	floor_stop_on_slope = true
+
+	# Ensure UpgradeManager is present
+	if not upgrade_manager:
+		if has_node("UpgradeManager"):
+			upgrade_manager = $UpgradeManager
+		else:
+			upgrade_manager = UpgradeManager.new()
+			upgrade_manager.name = "UpgradeManager"
+			add_child(upgrade_manager)
 
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	camera_rig.top_level = true
@@ -626,12 +636,15 @@ func _on_health_changed(current: float, max_val: float) -> void:
 		health_bar.value = current
 
 
-func take_damage(amount: float, _attacker_node: Node = null) -> void:
+func take_damage(amount: float, _attacker_node: Node = null, _is_crit: bool = false, _knockback_force: float = 0.0) -> void:
 	if is_dead or is_downed:
 		return
+	var actual_dmg = amount * RunSettings.get_multipliers().get("damage_mult", 1.0)
+	if upgrade_manager and upgrade_manager.armor_reduction > 0.0:
+		actual_dmg *= (1.0 - upgrade_manager.armor_reduction)
 	if health_component:
-		health_component.take_damage(amount)
-		add_trauma(clampf(amount / 30.0, 0.25, 0.75))
+		health_component.take_damage(actual_dmg)
+		add_trauma(clampf(actual_dmg / 30.0, 0.25, 0.75))
 
 
 func enter_downed_state() -> void:
@@ -674,10 +687,24 @@ func permadeath() -> void:
 	if anim_tree and anim_tree.active:
 		anim_tree.set("parameters/death_blend/blend_amount", 1.0)
 
+	var gm = get_tree().root.find_child("GameManager", true, false)
+	if gm and gm.has_method("game_over"):
+		gm.game_over()
+
 
 func die() -> void:
 	if not is_downed and not is_dead:
-		enter_downed_state()
+		# If single player roguelite run with no allies, trigger death directly or downed
+		var allies = get_tree().get_nodes_in_group("allies") + get_tree().get_nodes_in_group("companion")
+		var has_living_ally = false
+		for a in allies:
+			if is_instance_valid(a) and a != self and "is_dead" in a and not a.is_dead:
+				has_living_ally = true
+				break
+		if has_living_ally:
+			enter_downed_state()
+		else:
+			permadeath()
 
 
 func revive(amount: float = 65.0) -> void:
