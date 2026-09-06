@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://c6x1gcv0804rk"]
+
+[ext_resource type="Script" path="res://ai/bosses/boss_warlord.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dtwf67rkb2r5o" path="res://assets/kenney_mini-arena/Models/GLB format/character-soldier.glb" id="2_model"]
+[ext_resource type="Script" path="res://scripts/HealthComponent.gd" id="3_health"]
+[ext_resource type="Script" path="res://scripts/HitboxComponent.gd" id="4_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_warlord"]
+radius = 0.75
+height = 2.6
+
+[node name="BossWarlord" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_script")
+boss_name = "General Vane, Iron Colossus"
+boss_title = "WARLORD OF THE BLOOD ARENA"
+boss_theme_color = Color(1, 0.4, 0.1, 1)
+
+[node name="character-soldier" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-2.4, 0, -2.098146e-07, 0, 2.4, 0, 2.098146e-07, 0, -2.4, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CapsuleShape3D_warlord")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+max_health = 600.0
+
+[node name="HitboxComponent" type="Area3D" parent="." node_paths=PackedStringArray("health_component")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_hitbox")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("CapsuleShape3D_warlord")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.8
+target_desired_distance = 1.2
+path_max_distance = 4.0

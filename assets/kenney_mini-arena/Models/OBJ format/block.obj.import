@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://71yby3mknm7m"
+path="res://.godot/imported/block.obj-687e82606988a9094a37fde5d5f445ac.mesh"
+
+[deps]
+
+files=["res://.godot/imported/block.obj-687e82606988a9094a37fde5d5f445ac.mesh"]
+
+source_file="res://assets/kenney_mini-arena/Models/OBJ format/block.obj"
+dest_files=["res://.godot/imported/block.obj-687e82606988a9094a37fde5d5f445ac.mesh", "res://.godot/imported/block.obj-687e82606988a9094a37fde5d5f445ac.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=true
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

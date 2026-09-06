@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b7fseq3fyycrs"
+path="res://.godot/imported/Anexodus LOOP 3.ogg-cab57edeedd62756a5faf14a5f814869.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/music/ANEXODUS/Anexodus LOOP 3.ogg"
+dest_files=["res://.godot/imported/Anexodus LOOP 3.ogg-cab57edeedd62756a5faf14a5f814869.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

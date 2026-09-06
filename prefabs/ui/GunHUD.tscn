@@ -2,7 +2,9 @@
 
 [ext_resource type="Script" uid="uid://cp22e3urlab6p" path="res://scripts/ui/GunHUD.gd" id="1_hud"]
 [ext_resource type="Script" uid="uid://xe8ilyx7785" path="res://scripts/ui/CrosshairDraw.gd" id="2_crosshair"]
-[ext_resource type="Texture2D" uid="uid://bdgyf88jfs34a" path="res://assets/kenney_ui-pack-adventure/Vector/panel_brown_dark.svg" id="3_dwk4d"]
+[ext_resource type="Texture2D" uid="uid://6e5txy76dm3l" path="res://assets/kenney_ui-pack-adventure/Vector/button_grey.svg" id="3_f530t"]
+[ext_resource type="Texture2D" uid="uid://dqa5xlqic02mq" path="res://assets/kenney_ui-pack-adventure/Vector/progress_transparent.svg" id="4_2gxvc"]
+[ext_resource type="Texture2D" uid="uid://cetdxth16b6ra" path="res://assets/kenney_ui-pack-adventure/Vector/progress_blue.svg" id="5_dbssh"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_pickup"]
 font_color = Color(0.3, 1, 0.5, 1)
@@ -10,7 +12,7 @@ outline_size = 3
 outline_color = Color(0, 0, 0, 0.9)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rkwd0"]
-texture = ExtResource("3_dwk4d")
+texture = ExtResource("3_f530t")
 texture_margin_left = 10.0
 texture_margin_top = 10.0
 texture_margin_right = 10.0
@@ -23,27 +25,29 @@ outline_size = 2
 outline_color = Color(0, 0, 0, 0.6)
 
 [sub_resource type="LabelSettings" id="LabelSettings_mag"]
-font_size = 32
+font_size = 22
 outline_size = 4
 outline_color = Color(0, 0, 0, 0.8)
 
 [sub_resource type="LabelSettings" id="LabelSettings_reserve"]
+font_size = 12
 font_color = Color(0.7, 0.8, 0.9, 0.85)
 outline_size = 2
 outline_color = Color(0, 0, 0, 0.6)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y2e1j"]
-bg_color = Color(0.9471994, 0.9471994, 0.9471994, 1)
-border_width_left = 6
-border_width_top = 6
-border_width_right = 6
-border_width_bottom = 6
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ayvm8"]
+texture = ExtResource("4_2gxvc")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rpgmv"]
-bg_color = Color(0.36078432, 0.63529414, 0.8784314, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_bottom = 2
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ls5a7"]
+texture = ExtResource("5_dbssh")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_reload"]
 font_size = 12
@@ -101,9 +105,9 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -150.0
-offset_top = -140.0
+offset_top = -189.0
 offset_right = 150.0
-offset_bottom = -115.0
+offset_bottom = -164.0
 grow_horizontal = 2
 grow_vertical = 0
 text = "+30 BLASTER AMMO"
@@ -112,16 +116,15 @@ horizontal_alignment = 1
 
 [node name="WeaponCard" type="PanelContainer" parent="." unique_id=58392019]
 layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
+anchors_preset = 7
+anchor_left = 0.5
 anchor_top = 1.0
-anchor_right = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -230.0
-offset_top = -157.0
-offset_right = -24.0
-offset_bottom = -24.0
-grow_horizontal = 0
+offset_left = -175.0
+offset_top = -158.0
+offset_right = 175.0
+grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_rkwd0")
@@ -132,12 +135,6 @@ theme_override_constants/separation = 4
 
 [node name="TopRow" type="HBoxContainer" parent="WeaponCard/VBoxContainer" unique_id=71829384]
 layout_mode = 2
-
-[node name="WeaponIcon" type="TextureRect" parent="WeaponCard/VBoxContainer/TopRow" unique_id=82930415]
-custom_minimum_size = Vector2(40, 24)
-layout_mode = 2
-expand_mode = 1
-stretch_mode = 5
 
 [node name="WeaponName" type="Label" parent="WeaponCard/VBoxContainer/TopRow" unique_id=93041526]
 layout_mode = 2
@@ -150,6 +147,12 @@ vertical_alignment = 1
 layout_mode = 2
 alignment = 2
 
+[node name="WeaponIcon" type="TextureRect" parent="WeaponCard/VBoxContainer/AmmoContainer" unique_id=82930415]
+custom_minimum_size = Vector2(40, 24)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="MagAmmo" type="Label" parent="WeaponCard/VBoxContainer/AmmoContainer" unique_id=11223344]
 layout_mode = 2
 text = "15"
@@ -161,13 +164,14 @@ text = "/ 60"
 label_settings = SubResource("LabelSettings_reserve")
 vertical_alignment = 2
 
-[node name="MagBar" type="ProgressBar" parent="WeaponCard/VBoxContainer" unique_id=33445566]
-custom_minimum_size = Vector2(0, 5)
+[node name="MagBar" type="ProgressBar" parent="WeaponCard/VBoxContainer" unique_id=534063519]
+visible = false
+custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_y2e1j")
-theme_override_styles/fill = SubResource("StyleBoxFlat_rpgmv")
-max_value = 15.0
-value = 13.27
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxTexture_ayvm8")
+theme_override_styles/fill = SubResource("StyleBoxTexture_ls5a7")
+value = 88.0
 show_percentage = false
 
 [node name="ReloadStatus" type="Label" parent="WeaponCard/VBoxContainer" unique_id=44556677]

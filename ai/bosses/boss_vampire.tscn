@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://c6x0f60t814rk"]
+
+[ext_resource type="Script" path="res://ai/bosses/boss_vampire.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://ckq7nxxddxeju" path="res://assets/kenney_graveyard-kit_5.0/Models/GLB format/character-vampire.glb" id="2_model"]
+[ext_resource type="Script" path="res://scripts/HealthComponent.gd" id="3_health"]
+[ext_resource type="Script" path="res://scripts/HitboxComponent.gd" id="4_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vampire"]
+radius = 0.65
+height = 2.3
+
+[node name="BossVampire" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_script")
+boss_name = "Count Vladimir, Blood Lord"
+boss_title = "PROGENITOR OF THE SANGUINE NIGHT"
+boss_theme_color = Color(1, 0.1, 0.25, 1)
+
+[node name="character-vampire" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-2.1, 0, -1.835878e-07, 0, 2.1, 0, 1.835878e-07, 0, -2.1, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("CapsuleShape3D_vampire")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+max_health = 480.0
+
+[node name="HitboxComponent" type="Area3D" parent="." node_paths=PackedStringArray("health_component")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_hitbox")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("CapsuleShape3D_vampire")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.8
+target_desired_distance = 1.2
+path_max_distance = 4.0

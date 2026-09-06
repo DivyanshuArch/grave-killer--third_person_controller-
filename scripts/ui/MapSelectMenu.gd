@@ -135,12 +135,14 @@ func _create_map_card(map: MapData) -> Control:
 	# Difficulty stars
 	var diff_stars = ""
 	for i in range(map.difficulty):
-		diff_stars += "★"
-	var diff_lbl = Label.new()
-	diff_lbl.text = "Map Tier: " + diff_stars
-	diff_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	diff_lbl.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
-	diff_lbl.add_theme_font_size_override("font_size", 13)
+		diff_stars += "[img width=14 height=14]res://assets/icons/ui/star.svg[/img]"
+	var diff_lbl = RichTextLabel.new()
+	diff_lbl.bbcode_enabled = true
+	diff_lbl.fit_content = true
+	diff_lbl.scroll_active = false
+	diff_lbl.text = "[center]Map Tier: " + diff_stars + "[/center]"
+	diff_lbl.add_theme_color_override("default_color", Color(1, 0.85, 0.3))
+	diff_lbl.add_theme_font_size_override("normal_font_size", 13)
 	vbox.add_child(diff_lbl)
 
 	# Description
@@ -213,8 +215,8 @@ func _on_select_map(map: MapData) -> void:
 		get_tree().root.add_child(audio)
 		audio.play()
 		audio.finished.connect(audio.queue_free)
-	get_tree().change_scene_to_file(map.scene_path)
+	SceneLoader.load_scene(map.scene_path, map)
 
 
 func _on_back_pressed() -> void:
-	get_tree().change_scene_to_file("res://scenes/ui/MainMenu.tscn")
+	SceneLoader.load_scene("res://scenes/ui/MainMenu.tscn")

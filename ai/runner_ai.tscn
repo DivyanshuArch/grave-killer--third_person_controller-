@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://crunnerai001"]
+
+[ext_resource type="Script" path="res://ai/runner_ai.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://ix1on2wcdtwk" path="res://assets/kenney_mini-characters/Models/GLB format/character-male-e.glb" id="2_model"]
+[ext_resource type="Script" path="res://scripts/HealthComponent.gd" id="3_health"]
+[ext_resource type="Script" path="res://scripts/HitboxComponent.gd" id="4_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_runner"]
+radius = 0.35
+height = 1.2
+
+[node name="RunnerAI" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="character-male-e" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("CapsuleShape3D_runner")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+max_health = 40.0
+
+[node name="HitboxComponent" type="Area3D" parent="." node_paths=PackedStringArray("health_component")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_hitbox")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("CapsuleShape3D_runner")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.5
+path_max_distance = 3.0

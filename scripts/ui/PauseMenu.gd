@@ -127,7 +127,7 @@ func _on_restart_pressed() -> void:
 		gm.restart_run()
 	else:
 		get_tree().paused = false
-		get_tree().reload_current_scene()
+		SceneLoader.reload_current_scene()
 
 
 func _on_quit_pressed() -> void:
@@ -136,4 +136,4 @@ func _on_quit_pressed() -> void:
 		gm.return_to_main_menu()
 	else:
 		get_tree().paused = false
-		get_tree().change_scene_to_file("res://scenes/ui/MainMenu.tscn")
+		SceneLoader.load_scene("res://scenes/ui/MainMenu.tscn")

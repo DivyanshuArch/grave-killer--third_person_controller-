@@ -23,6 +23,13 @@ func _ready() -> void:
 	detection_range = 16.0
 	walk_speed = 3.2
 	sprint_speed = 5.2
+	
+	spawn_roar_sound = preload("res://assets/audio/weapons/empty_click.wav")
+	ambient_voice_sounds = [preload("res://assets/audio/weapons/empty_click.wav"), preload("res://assets/audio/player/footstep_1.wav")]
+	voice_pitch_min = 1.25
+	voice_pitch_max = 1.6
+	ambient_voice_interval_min = 4.0
+	ambient_voice_interval_max = 7.0
 
 	_ensure_state_machine()
 	super._ready()

@@ -70,7 +70,7 @@ func _play_click() -> void:
 
 func _on_play_pressed() -> void:
 	_play_click()
-	get_tree().change_scene_to_file("res://scenes/ui/MapSelectMenu.tscn")
+	SceneLoader.load_scene("res://scenes/ui/MapSelectMenu.tscn")
 
 
 func _on_codex_pressed() -> void:

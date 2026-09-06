@@ -1,0 +1,210 @@
+[gd_scene format=3 uid="uid://b8ybuxyj3xid8"]
+
+[ext_resource type="Script" uid="uid://bhcqsoe2a8mln" path="res://scripts/ui/LoadingScreen.gd" id="1_loadingscreen"]
+[ext_resource type="Texture2D" uid="uid://6e5txy76dm3l" path="res://assets/kenney_ui-pack-adventure/Vector/button_grey.svg" id="2_jr15b"]
+[ext_resource type="Texture2D" uid="uid://d1v8i04t5mbtx" path="res://assets/kenney_ui-pack-adventure/Vector/checkbox_grey_cross.svg" id="3_mu3ej"]
+[ext_resource type="Texture2D" uid="uid://d1b4dfvqxx7mb" path="res://assets/kenney_graveyard-kit_5.0/Previews/coffin.png" id="4_mu3ej"]
+[ext_resource type="Texture2D" uid="uid://dqa5xlqic02mq" path="res://assets/kenney_ui-pack-adventure/Vector/progress_transparent.svg" id="4_yqhm2"]
+[ext_resource type="Texture2D" uid="uid://mjus41a5j6ws" path="res://assets/kenney_ui-pack-adventure/Vector/progress_red.svg" id="5_ijonw"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
+bg_color = Color(0.04, 0.05, 0.08, 1)
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rl68b"]
+texture = ExtResource("2_jr15b")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_w6byu"]
+texture = ExtResource("4_yqhm2")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_17vla"]
+texture = ExtResource("5_ijonw")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tip_bg"]
+bg_color = Color(0.07, 0.09, 0.13, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.28, 0.4, 0.4)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+bg_color = Color(0.12, 0.16, 0.24, 0.8)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.45, 0.65, 0.6)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="LoadingScreen" type="Control" unique_id=1304073202]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_loadingscreen")
+
+[node name="Background" type="Panel" parent="." unique_id=1996319458]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_bg")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=326966205]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.91400003
+anchor_right = 0.5
+anchor_bottom = 0.91400003
+offset_left = -310.0
+offset_top = -151.27203
+offset_right = 310.0
+offset_bottom = 25.727966
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="MainPanel" type="PanelContainer" parent="CenterContainer" unique_id=442436961]
+custom_minimum_size = Vector2(620, 100)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_rl68b")
+
+[node name="Margin" type="MarginContainer" parent="CenterContainer/MainPanel" unique_id=723576978]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 28
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/MainPanel/Margin" unique_id=2035548290]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 8
+
+[node name="HeaderHBox" type="HBoxContainer" parent="CenterContainer/MainPanel/Margin/VBox" unique_id=1133992632]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Spinner" type="TextureRect" parent="CenterContainer/MainPanel/Margin/VBox/HeaderHBox" unique_id=640970186]
+visible = false
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_mu3ej")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="img" type="TextureRect" parent="CenterContainer/MainPanel/Margin/VBox/HeaderHBox" unique_id=529540928]
+visible = false
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_mu3ej")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/HeaderHBox" unique_id=877727276]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "LOADING TARGET..."
+vertical_alignment = 1
+
+[node name="DescLabel" type="Label" parent="CenterContainer/MainPanel/Margin/VBox" unique_id=1957948567]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Preparing zone tactical details..."
+autowrap_mode = 2
+
+[node name="ThreatsLabel" type="Label" parent="CenterContainer/MainPanel/Margin/VBox" unique_id=2075819723]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.45, 0.45, 1)
+theme_override_font_sizes/font_size = 13
+text = "Threats: Zombies, Ghosts, Shooters"
+
+[node name="Spacer" type="Control" parent="CenterContainer/MainPanel/Margin/VBox" unique_id=1048838852]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="ProgressHBox" type="HBoxContainer" parent="CenterContainer/MainPanel/Margin/VBox" unique_id=833649450]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ProgressBar" type="ProgressBar" parent="CenterContainer/MainPanel/Margin/VBox/ProgressHBox" unique_id=1712851082]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxTexture_w6byu")
+theme_override_styles/fill = SubResource("StyleBoxTexture_17vla")
+show_percentage = false
+
+[node name="PercentLabel" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/ProgressHBox" unique_id=1555359779]
+custom_minimum_size = Vector2(50, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "0%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="TipPanel" type="PanelContainer" parent="CenterContainer/MainPanel/Margin/VBox" unique_id=903020921]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_tip_bg")
+
+[node name="TipMargin" type="MarginContainer" parent="CenterContainer/MainPanel/Margin/VBox/TipPanel" unique_id=1544777158]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="TipHBox" type="HBoxContainer" parent="CenterContainer/MainPanel/Margin/VBox/TipPanel/TipMargin" unique_id=1945344396]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TipLabel" type="Label" parent="CenterContainer/MainPanel/Margin/VBox/TipPanel/TipMargin/TipHBox" unique_id=1893140218]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_colors/font_color = Color(0.8, 0.88, 0.95, 1)
+theme_override_font_sizes/font_size = 13
+text = "Tip: Collect XP gems dropped by enemies to level up!"
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="NextTipBtn" type="Button" parent="CenterContainer/MainPanel/Margin/VBox/TipPanel/TipMargin/TipHBox" unique_id=49511527]
+custom_minimum_size = Vector2(70, 30)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "NEXT TIP"

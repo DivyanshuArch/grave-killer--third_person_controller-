@@ -4,7 +4,9 @@
 [ext_resource type="Texture2D" uid="uid://bmeis1lw41xwg" path="res://assets/kenney_ui-pack-adventure/PNG/Double/banner_classic_curtain.png" id="2_2ysvc"]
 [ext_resource type="FontFile" uid="uid://b4wjlawxflru1" path="res://assets/Fonts/Flavors,Hanalei_Fill,Nabla/Flavors/Flavors-Regular.ttf" id="3_bhu4a"]
 [ext_resource type="Texture2D" uid="uid://dmfa0aana3o74" path="res://assets/kenney_ui-pack-adventure/PNG/Double/button_red.png" id="3_xpiny"]
-[ext_resource type="Texture2D" uid="uid://sriorpoo26x" path="res://assets/kenney_ui-pack-adventure/PNG/Double/button_red_close.png" id="4_bhu4a"]
+[ext_resource type="Texture2D" uid="uid://6e5txy76dm3l" path="res://assets/kenney_ui-pack-adventure/Vector/button_grey.svg" id="5_bhu4a"]
+[ext_resource type="AudioStream" uid="uid://q2gmo4yih3mi" path="res://assets/audio/music/Button_Mash_Hero.mp3" id="6_bhu4a"]
+[ext_resource type="Texture2D" uid="uid://cdtpkm3rf18yn" path="res://assets/kenney_ui-pack-adventure/Vector/button_red.svg" id="6_e2per"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
 bg_color = Color(0.04, 0.05, 0.08, 1)
@@ -15,7 +17,12 @@ texture_margin_left = 15.0
 texture_margin_right = 15.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6a8us"]
-texture = ExtResource("4_bhu4a")
+texture = ExtResource("5_bhu4a")
+texture_margin_left = 15.0
+texture_margin_right = 15.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_vhpjs"]
+texture = ExtResource("6_e2per")
 texture_margin_left = 15.0
 texture_margin_right = 15.0
 
@@ -113,6 +120,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxTexture_rl68b")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_6a8us")
+theme_override_styles/hover = SubResource("StyleBoxTexture_vhpjs")
 text = "PLAY"
 
 [node name="CodexButton" type="Button" parent="CenterContainer/VBoxContainer/MenuButtons" unique_id=723735251]
@@ -121,6 +129,7 @@ custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxTexture_vhpjs")
 text = "UPGRADES CODEX"
 
 [node name="SettingsButton" type="Button" parent="CenterContainer/VBoxContainer/MenuButtons" unique_id=52825026]
@@ -129,6 +138,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxTexture_rl68b")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_6a8us")
+theme_override_styles/hover = SubResource("StyleBoxTexture_vhpjs")
 text = "Settings"
 
 [node name="QuitButton" type="Button" parent="CenterContainer/VBoxContainer/MenuButtons" unique_id=1984975785]
@@ -137,6 +147,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxTexture_rl68b")
 theme_override_styles/pressed = SubResource("StyleBoxTexture_6a8us")
+theme_override_styles/hover = SubResource("StyleBoxTexture_vhpjs")
 text = "Quit"
 
 [node name="CodexModal" type="PanelContainer" parent="." unique_id=89646784]
@@ -247,3 +258,8 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 text = "CLOSE"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=853483838]
+stream = ExtResource("6_bhu4a")
+autoplay = true
+bus = &"music"

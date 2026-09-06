@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://cknightai001"]
+
+[ext_resource type="Script" uid="uid://bykqqmxsmb7ol" path="res://ai/knight_ai.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dtwf67rkb2r5o" path="res://assets/kenney_mini-arena/Models/GLB format/character-soldier.glb" id="2_model"]
+[ext_resource type="Script" uid="uid://dw4xrtpb11yvi" path="res://scripts/HealthComponent.gd" id="3_health"]
+[ext_resource type="Script" uid="uid://by7i5117ul5ts" path="res://scripts/HitboxComponent.gd" id="4_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_knight"]
+radius = 0.38
+height = 1.3
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xhcfw"]
+radius = 0.18896484
+height = 0.6486328
+
+[node name="KnightAI" type="CharacterBody3D" unique_id=712616404]
+collision_layer = 2
+script = ExtResource("1_script")
+
+[node name="character-soldier" parent="." unique_id=3220957 instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="HealthComponent" type="Node" parent="." unique_id=302150787]
+script = ExtResource("3_health")
+max_health = 160.0
+
+[node name="HitboxComponent" type="Area3D" parent="." unique_id=1637302546 node_paths=PackedStringArray("health_component")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_hitbox")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxComponent" unique_id=1127851414]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("CapsuleShape3D_knight")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=1110894801]
+path_desired_distance = 0.5
+path_max_distance = 3.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1792026506]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31240234, 0)
+shape = SubResource("CapsuleShape3D_xhcfw")

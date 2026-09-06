@@ -2,10 +2,12 @@ class_name SpecialPowerup
 extends Area3D
 
 enum PowerupType {
-	NUKE,       # Wipes arena
-	OVERDRIVE,  # Instant fire rate & speed for 8s
-	VACUUM,     # Pulls all gems & items
-	FREEZE      # Freezes all enemies for 5s
+	NUKE,          # Wipes arena
+	OVERDRIVE,     # Instant fire rate & speed for 8s
+	VACUUM,        # Pulls all gems & items
+	FREEZE,        # Freezes all enemies for 5s
+	INVINCIBILITY, # Invulnerability shield for 10s
+	QUAD_DAMAGE    # 4x damage for 12s
 }
 
 static var global_player: CharacterBody3D = null
@@ -41,59 +43,55 @@ func _ready() -> void:
 
 
 func _setup_visuals() -> void:
-	var col = Color(1.0, 0.4, 0.1)
 	match powerup_type:
 		PowerupType.NUKE:
-			col = Color(1.0, 0.25, 0.1) # Bright Orange Red
+			if light:
+				light.light_color = Color(1.0, 0.4, 0.1)
 		PowerupType.OVERDRIVE:
-			col = Color(0.2, 0.9, 1.0) # Electric Cyan
+			if light:
+				light.light_color = Color(0.2, 0.9, 1.0)
 		PowerupType.VACUUM:
-			col = Color(0.9, 0.3, 1.0) # Neon Magenta
+			if light:
+				light.light_color = Color(0.9, 0.4, 1.0)
 		PowerupType.FREEZE:
-			col = Color(0.3, 0.7, 1.0) # Ice Blue
-			
-	if light:
-		light.light_color = col
-		light.light_energy = 2.5
-		light.omni_range = 4.5
+			if light:
+				light.light_color = Color(0.3, 0.8, 1.0)
+		PowerupType.INVINCIBILITY:
+			if light:
+				light.light_color = Color(1.0, 0.9, 0.2)
+		PowerupType.QUAD_DAMAGE:
+			if light:
+				light.light_color = Color(1.0, 0.1, 0.1)
 
 
 func _process(delta: float) -> void:
 	time_passed += delta
-	rotate_y(3.5 * delta)
 	
-	if pop_velocity != Vector3.ZERO:
-		global_position += pop_velocity * delta
-		pop_velocity.y -= 12.0 * delta
-		pop_velocity.x = move_toward(pop_velocity.x, 0.0, 3.5 * delta)
-		pop_velocity.z = move_toward(pop_velocity.z, 0.0, 3.5 * delta)
-		if global_position.y <= initial_y:
-			global_position.y = initial_y
-			pop_velocity = Vector3.ZERO
-
 	if not is_flying:
-		if time_passed >= lifespan:
-			queue_free()
-			return
-		elif time_passed >= lifespan - 2.5:
-			visual_node.visible = fmod(time_passed, 0.2) > 0.1
-			if light:
-				light.visible = visual_node.visible
-
-		if pop_velocity == Vector3.ZERO:
-			global_position.y = initial_y + sin(time_passed * 4.5) * 0.15
+		# Floating bobbing
+		if visual_node:
+			visual_node.position.y = sin(time_passed * 3.5) * 0.15
+			visual_node.rotate_y(2.5 * delta)
 			
-		if global_player and is_instance_valid(global_player):
-			var magnet_rad: float = 5.5
-			var up_mgr = global_player.find_child("UpgradeManager", true, false)
-			if up_mgr and "magnet_radius" in up_mgr:
-				magnet_rad = up_mgr.magnet_radius * 1.2
-				
-			if global_position.distance_to(global_player.global_position) <= magnet_rad:
-				is_flying = true
-				visual_node.visible = true
+		# Arc pop on spawn
+		if pop_velocity.length_squared() > 0.01:
+			global_position += pop_velocity * delta
+			pop_velocity.y -= 9.8 * delta
+			if global_position.y <= initial_y:
+				global_position.y = initial_y
+				pop_velocity = Vector3.ZERO
 				if light:
 					light.visible = true
+					
+		if pop_velocity == Vector3.ZERO:
+			if global_player and is_instance_valid(global_player):
+				var magnet_rad: float = 5.5
+				var up_mgr = global_player.find_child("UpgradeManager", true, false)
+				if up_mgr and "magnet_radius" in up_mgr:
+					magnet_rad = up_mgr.magnet_radius * 1.2
+					
+				if global_position.distance_to(global_player.global_position) <= magnet_rad:
+					is_flying = true
 	else:
 		if not global_player or not is_instance_valid(global_player):
 			return
@@ -135,23 +133,33 @@ func _activate_powerup() -> void:
 	match powerup_type:
 		PowerupType.NUKE:
 			if hud and hud.has_method("show_event_banner"):
-				hud.show_event_banner("💣 BONK NUKE • ARENA PURGED!", Color(1.0, 0.35, 0.2))
+				hud.show_event_banner(":bomb: BONK NUKE • ARENA PURGED!", Color(1.0, 0.35, 0.2))
 			_execute_nuke()
 			
 		PowerupType.OVERDRIVE:
 			if hud and hud.has_method("show_event_banner"):
-				hud.show_event_banner("⚡ FRENZY OVERDRIVE • RAPID FIRE!", Color(0.2, 0.9, 1.0))
+				hud.show_event_banner(":zap: FRENZY OVERDRIVE • RAPID FIRE!", Color(0.2, 0.9, 1.0))
 			_execute_overdrive()
 			
 		PowerupType.VACUUM:
 			if hud and hud.has_method("show_event_banner"):
-				hud.show_event_banner("🧲 VACUUM MAGNET • ALL LOOT DRAWN!", Color(0.9, 0.4, 1.0))
+				hud.show_event_banner(":magnet: VACUUM MAGNET • ALL LOOT DRAWN!", Color(0.9, 0.4, 1.0))
 			_execute_vacuum()
 			
 		PowerupType.FREEZE:
 			if hud and hud.has_method("show_event_banner"):
-				hud.show_event_banner("⏱️ TIME FREEZE • HORDE FROZEN!", Color(0.3, 0.8, 1.0))
+				hud.show_event_banner(":timer: TIME FREEZE • HORDE FROZEN!", Color(0.3, 0.8, 1.0))
 			_execute_freeze()
+
+		PowerupType.INVINCIBILITY:
+			if hud and hud.has_method("show_event_banner"):
+				hud.show_event_banner(":shield: INVULNERABILITY SHIELD ACTIVE!", Color(1.0, 0.85, 0.2))
+			_execute_invincibility()
+
+		PowerupType.QUAD_DAMAGE:
+			if hud and hud.has_method("show_event_banner"):
+				hud.show_event_banner(":fire: QUAD DAMAGE BERSERK ACTIVATED!", Color(1.0, 0.2, 0.1))
+			_execute_quad_damage()
 
 	queue_free()
 
@@ -218,3 +226,31 @@ func _execute_freeze() -> void:
 					e.set("walk_speed", w)
 					e.set("sprint_speed", s)
 			)
+
+
+func _execute_invincibility() -> void:
+	if not global_player or not is_instance_valid(global_player):
+		return
+	var hc = global_player.find_child("HealthComponent", true, false) as HealthComponent
+	if hc:
+		var orig_dmg = hc.get_script()
+		var up_mgr = global_player.find_child("UpgradeManager", true, false) as UpgradeManager
+		if up_mgr:
+			var prev_armor = up_mgr.armor_reduction
+			up_mgr.armor_reduction = 1.0 # 100% Damage immunity
+			get_tree().create_timer(10.0).timeout.connect(func():
+				if is_instance_valid(up_mgr):
+					up_mgr.armor_reduction = prev_armor
+			)
+
+
+func _execute_quad_damage() -> void:
+	if not global_player or not is_instance_valid(global_player):
+		return
+	var up_mgr = global_player.find_child("UpgradeManager", true, false) as UpgradeManager
+	if up_mgr:
+		up_mgr.damage_multiplier += 3.0 # +300% (4x)
+		get_tree().create_timer(12.0).timeout.connect(func():
+			if is_instance_valid(up_mgr):
+				up_mgr.damage_multiplier = maxf(1.0, up_mgr.damage_multiplier - 3.0)
+		)

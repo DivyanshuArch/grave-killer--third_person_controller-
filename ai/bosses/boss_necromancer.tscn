@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://drgo8sb881mmq"]
+
+[ext_resource type="Script" path="res://ai/bosses/boss_necromancer.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://cqh1cyl6ddjw1" path="res://assets/kenney_graveyard-kit_5.0/Models/GLB format/character-keeper.glb" id="2_model"]
+[ext_resource type="Script" path="res://scripts/HealthComponent.gd" id="3_health"]
+[ext_resource type="Script" path="res://scripts/HitboxComponent.gd" id="4_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_necromancer"]
+radius = 0.65
+height = 2.4
+
+[node name="BossNecromancer" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_script")
+boss_name = "Mortis, Grave Sovereign"
+boss_title = "LORD OF THE CRYPTS"
+boss_theme_color = Color(0.8, 0.25, 1, 1)
+
+[node name="character-keeper" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-2.2, 0, -1.923301e-07, 0, 2.2, 0, 1.923301e-07, 0, -2.2, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("CapsuleShape3D_necromancer")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+max_health = 450.0
+
+[node name="HitboxComponent" type="Area3D" parent="." node_paths=PackedStringArray("health_component")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_hitbox")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("CapsuleShape3D_necromancer")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.8
+target_desired_distance = 1.2
+path_max_distance = 4.0

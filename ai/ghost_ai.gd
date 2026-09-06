@@ -26,6 +26,13 @@ func _ready() -> void:
 	walk_speed = float_speed
 	sprint_speed = float_speed
 	death_sound = warp_sound
+	
+	spawn_roar_sound = warp_sound
+	ambient_voice_sounds = [warp_sound, ghost_scream_sound]
+	voice_pitch_min = 1.45
+	voice_pitch_max = 1.85
+	ambient_voice_interval_min = 4.0
+	ambient_voice_interval_max = 7.5
 
 	_ensure_state_machine()
 	super._ready()

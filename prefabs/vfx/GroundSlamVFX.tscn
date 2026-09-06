@@ -1,0 +1,45 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/vfx/GroundSlamVFX.gd" id="1_script"]
+
+[sub_resource type="TorusMesh" id="TorusMesh_1"]
+inner_radius = 1.6
+outer_radius = 2.0
+rings = 24
+ring_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+shading_mode = 0
+albedo_color = Color(1, 0.45, 0.1, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+size = Vector3(0.12, 0.12, 0.12)
+
+[node name="GroundSlamVFX" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="RingMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = SubResource("StandardMaterial3D_1")
+mesh = SubResource("TorusMesh_1")
+
+[node name="DustParticles" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+emitting = true
+amount = 26
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.9
+mesh = SubResource("BoxMesh_1")
+emission_shape = 1
+emission_sphere_radius = 1.0
+direction = Vector3(0, 1, 0)
+spread = 65.0
+initial_velocity_min = 4.0
+initial_velocity_max = 8.5
+color = Color(1, 0.55, 0.2, 1)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.45, 0.1, 1)
+light_energy = 3.5
+omni_range = 6.0

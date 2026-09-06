@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://6e5txy76dm3l" path="res://assets/kenney_ui-pack-adventure/Vector/button_grey.svg" id="5_0bssp"]
 [ext_resource type="Texture2D" uid="uid://dqa5xlqic02mq" path="res://assets/kenney_ui-pack-adventure/Vector/progress_transparent.svg" id="6_e3iss"]
 [ext_resource type="Texture2D" uid="uid://mjus41a5j6ws" path="res://assets/kenney_ui-pack-adventure/Vector/progress_red.svg" id="7_j8ro1"]
+[ext_resource type="PackedScene" uid="uid://bkljnqqfcvloc" path="res://prefabs/ui/MobileControls.tscn" id="8_mctrl"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_o0a0r"]
 texture = ExtResource("6_e3iss")
@@ -42,13 +43,6 @@ corner_radius_bottom_left = 12
 shadow_color = Color(0, 0, 0, 0.4)
 shadow_size = 8
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_csaq8"]
-texture = ExtResource("5_0bssp")
-texture_margin_left = 5.0
-texture_margin_top = 5.0
-texture_margin_right = 5.0
-texture_margin_bottom = 5.0
-
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rw35d"]
 texture = ExtResource("6_e3iss")
 texture_margin_left = 5.0
@@ -63,6 +57,13 @@ texture_margin_top = 10.0
 texture_margin_right = 10.0
 texture_margin_bottom = 10.0
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_csaq8"]
+texture = ExtResource("5_0bssp")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
 [node name="RogueliteHUD" type="Control" unique_id=1805216580]
 layout_mode = 3
 anchors_preset = 15
@@ -72,6 +73,17 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_roguehud")
+
+[node name="DamageFlash" type="ColorRect" parent="." unique_id=1982736455]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.9, 0.05, 0.05, 0)
 
 [node name="XPBar" type="ProgressBar" parent="." unique_id=1942148409]
 custom_minimum_size = Vector2(0, 6)
@@ -127,13 +139,30 @@ text = "00:00"
 [node name="VSep2" type="VSeparator" parent="TopCenterCapsule/Margin/HBox" unique_id=906003751]
 layout_mode = 2
 
-[node name="KillsLabel" type="Label" parent="TopCenterCapsule/Margin/HBox" unique_id=1272856431]
+[node name="KillsLabel" type="RichTextLabel" parent="TopCenterCapsule/Margin/HBox" unique_id=1272856431]
+custom_minimum_size = Vector2(55, 20)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.4, 0.45, 1)
-theme_override_font_sizes/font_size = 15
-text = "💀 0"
+theme_override_colors/default_color = Color(1, 0.4, 0.45, 1)
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+text = "[img width=16 height=16]res://assets/icons/ui/skull.svg[/img] 0"
+fit_content = true
+scroll_active = false
 
 [node name="VSep3" type="VSeparator" parent="TopCenterCapsule/Margin/HBox" unique_id=756280042]
+layout_mode = 2
+
+[node name="CoinsLabel" type="RichTextLabel" parent="TopCenterCapsule/Margin/HBox" unique_id=1272856432]
+custom_minimum_size = Vector2(60, 20)
+layout_mode = 2
+theme_override_colors/default_color = Color(1, 0.84, 0, 1)
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+text = "[img width=16 height=16]res://assets/icons/ui/gold.svg[/img] 0"
+fit_content = true
+scroll_active = false
+
+[node name="VSep4" type="VSeparator" parent="TopCenterCapsule/Margin/HBox" unique_id=756280043]
 layout_mode = 2
 
 [node name="DiffLabel" type="Label" parent="TopCenterCapsule/Margin/HBox" unique_id=1037356318]
@@ -169,47 +198,143 @@ layout_mode = 2
 theme_override_constants/margin_left = 16
 theme_override_constants/margin_right = 16
 
-[node name="BannerText" type="Label" parent="EventBanner/BannerMargin" unique_id=1900621834]
+[node name="BannerText" type="RichTextLabel" parent="EventBanner/BannerMargin" unique_id=1900621834]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.25, 1)
-theme_override_font_sizes/font_size = 17
-text = "⚠️ WARNING: ZOMBIE SWARM INCOMING!"
-horizontal_alignment = 1
-vertical_alignment = 1
+size_flags_horizontal = 3
+theme_override_colors/default_color = Color(1, 0.88, 0.25, 1)
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = true
+text = "[center][img width=20 height=20]res://assets/icons/ui/warning.svg[/img] WARNING: ZOMBIE SWARM INCOMING![/center]"
+fit_content = true
+scroll_active = false
+
+[node name="BossHealthPanel" type="PanelContainer" parent="." unique_id=1990374999]
+visible = false
+custom_minimum_size = Vector2(460, 56)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -230.0
+offset_top = 100.0
+offset_right = 230.0
+offset_bottom = 156.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
+
+[node name="BossMargin" type="MarginContainer" parent="BossHealthPanel" unique_id=237516999]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 8
+
+[node name="BossVBox" type="VBoxContainer" parent="BossHealthPanel/BossMargin" unique_id=1900621999]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="BossHeaderHBox" type="HBoxContainer" parent="BossHealthPanel/BossMargin/BossVBox" unique_id=1900622000]
+layout_mode = 2
+
+[node name="BossNameLabel" type="RichTextLabel" parent="BossHealthPanel/BossMargin/BossVBox/BossHeaderHBox" unique_id=1900622001]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/default_color = Color(1, 0.3, 0.4, 1)
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+text = "[img width=18 height=18]res://assets/icons/ui/crown.svg[/img] MORTIS, THE GRAVE SOVEREIGN"
+fit_content = true
+scroll_active = false
+
+[node name="BossTitleLabel" type="Label" parent="BossHealthPanel/BossMargin/BossVBox/BossHeaderHBox" unique_id=1900622002]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
+theme_override_font_sizes/font_size = 11
+text = "MASTER OF THE CRYPTS"
+
+[node name="BossHealthBar" type="ProgressBar" parent="BossHealthPanel/BossMargin/BossVBox" unique_id=1900622003]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxTexture_rw35d")
+theme_override_styles/fill = SubResource("StyleBoxTexture_px486")
+value = 100.0
+show_percentage = false
 
 [node name="BottomLeftContainer" type="PanelContainer" parent="." unique_id=1606530171]
 layout_mode = 1
-anchors_preset = 2
+anchors_preset = 7
+anchor_left = 0.5
 anchor_top = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -68.0
-offset_right = 230.0
-offset_bottom = -20.0
+offset_left = -180.0
+offset_top = -76.0
+offset_right = 180.0
+grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_csaq8")
 
 [node name="Margin" type="MarginContainer" parent="BottomLeftContainer" unique_id=646948008]
 layout_mode = 2
+mouse_filter = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 6
 
-[node name="VBox" type="VBoxContainer" parent="BottomLeftContainer/Margin" unique_id=1555844010]
+[node name="HBox" type="HBoxContainer" parent="BottomLeftContainer/Margin" unique_id=1555844010]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="HealthVBox" type="VBoxContainer" parent="BottomLeftContainer/Margin/HBox" unique_id=885021684]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="PlayerHealthText" type="Label" parent="BottomLeftContainer/Margin/VBox" unique_id=887144264]
+[node name="PlayerHealthText" type="Label" parent="BottomLeftContainer/Margin/HBox/HealthVBox" unique_id=887144264]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.92, 0.95, 1)
 theme_override_font_sizes/font_size = 12
 text = "HP 150 / 150"
 
-[node name="PlayerHealthBar" type="ProgressBar" parent="BottomLeftContainer/Margin/VBox" unique_id=1289347582]
+[node name="PlayerHealthBar" type="ProgressBar" parent="BottomLeftContainer/Margin/HBox/HealthVBox" unique_id=1289347582]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
+mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxTexture_rw35d")
 theme_override_styles/fill = SubResource("StyleBoxTexture_px486")
-value = 50.0
+value = 100.0
 show_percentage = false
+
+[node name="VSeparator" type="VSeparator" parent="BottomLeftContainer/Margin/HBox" unique_id=1885152078]
+visible = false
+layout_mode = 2
+
+[node name="HealVBox" type="VBoxContainer" parent="BottomLeftContainer/Margin/HBox" unique_id=12025657]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="HealButton" type="Button" parent="BottomLeftContainer/Margin/HBox/HealVBox" unique_id=887144999]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
+theme_override_font_sizes/font_size = 11
+text = "[V] HEAL (+45)"
+icon = ExtResource("3_rtwc8")
+
+[node name="HealProgressBar" type="ProgressBar" parent="BottomLeftContainer/Margin/HBox/HealVBox" unique_id=1289347999]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxTexture_rw35d")
+theme_override_styles/fill = SubResource("StyleBoxTexture_m3ie4")
+value = 100.0
+show_percentage = false
+
+[node name="MobileControls" parent="." unique_id=977504821 instance=ExtResource("8_mctrl")]
+visible = false
+layout_mode = 1

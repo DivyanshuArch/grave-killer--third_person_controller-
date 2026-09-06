@@ -17,7 +17,10 @@ enum AttackType {
 @export var attack_range: float = 1.95
 @export var lunge_speed: float = 2.4
 @export var lifesteal_amount: float = 0.0
-@export var melee_animations: Array[String] = [
+@export var slash_color: Color = Color(1.0, 0.25, 0.1, 1.0)
+@export var slash_scale: float = 1.0
+@export var slash_vfx_prefab: PackedScene = preload("res://prefabs/vfx/EnemySlashVFX.tscn")
+@export var melee_animations: Array = [
 	"attack-melee-right",
 	"attack-melee-left",
 	"attack-kick-right",
@@ -26,6 +29,7 @@ enum AttackType {
 
 @export_group("Projectile / Ranged Settings")
 @export var projectile_prefab: PackedScene = preload("res://prefabs/vfx/EnemyProjectile.tscn")
+@export var spell_cast_vfx_prefab: PackedScene = preload("res://prefabs/vfx/SpellCastVFX.tscn")
 @export var muzzle_flash_prefab: PackedScene = null
 @export var burst_count: int = 1
 @export var burst_interval: float = 0.14
@@ -108,13 +112,26 @@ func _execute_melee_attack() -> void:
 			agent.play_sfx(attack_sound, 1.05, 1.3)
 
 		# Forward attack lunge right into the target
+		var forward_dir = -agent.global_transform.basis.z.normalized()
+		if is_instance_valid(agent.target_player):
+			var t_dir = (agent.target_player.global_position - agent.global_position)
+			t_dir.y = 0.0
+			if t_dir.length_squared() > 0.01:
+				forward_dir = t_dir.normalized()
+
 		if is_instance_valid(agent.target_player) and lunge_speed > 0.0:
-			var lunge_dir = (agent.target_player.global_position - agent.global_position)
-			lunge_dir.y = 0.0
-			if lunge_dir.length_squared() > 0.01:
-				lunge_dir = lunge_dir.normalized()
-				agent.velocity.x = lunge_dir.x * lunge_speed
-				agent.velocity.z = lunge_dir.z * lunge_speed
+			agent.velocity.x = forward_dir.x * lunge_speed
+			agent.velocity.z = forward_dir.z * lunge_speed
+
+		# Spawn Melee Slash VFX
+		if slash_vfx_prefab:
+			var slash = slash_vfx_prefab.instantiate() as EnemySlashVFX
+			if slash:
+				get_tree().root.add_child(slash)
+				slash.global_position = agent.global_position + Vector3(0, 0.6, 0) + forward_dir * 0.75
+				if forward_dir != Vector3.ZERO:
+					slash.look_at(slash.global_position + forward_dir, Vector3.UP)
+				slash.setup(slash_color, slash_scale)
 
 		# Deal damage around impact frame using safe timer duration
 		var anim_len = agent.anim_player.get_animation(chosen_anim).length
@@ -123,6 +140,13 @@ func _execute_melee_attack() -> void:
 
 		await get_tree().create_timer(anim_len).timeout
 	else:
+		if slash_vfx_prefab:
+			var slash = slash_vfx_prefab.instantiate() as EnemySlashVFX
+			if slash:
+				get_tree().root.add_child(slash)
+				var fwd = -agent.global_transform.basis.z.normalized()
+				slash.global_position = agent.global_position + Vector3(0, 0.6, 0) + fwd * 0.75
+				slash.setup(slash_color, slash_scale)
 		await get_tree().create_timer(0.35).timeout
 		_deal_melee_damage()
 
@@ -141,7 +165,7 @@ func _deal_melee_damage() -> void:
 	var dist = agent.global_position.distance_to(agent.target_player.global_position)
 	if dist <= attack_range * 1.8 + 0.8:
 		if agent.target_player.has_method("take_damage"):
-			agent.target_player.take_damage(attack_damage)
+			agent.target_player.take_damage(attack_damage, agent)
 		elif agent.target_player.has_node("HealthComponent"):
 			agent.target_player.get_node("HealthComponent").take_damage(attack_damage)
 
@@ -226,6 +250,12 @@ func _fire_single_projectile() -> void:
 		if flash:
 			get_tree().root.add_child(flash)
 			flash.global_position = spawn_pos
+	elif spell_cast_vfx_prefab:
+		var cast_vfx = spell_cast_vfx_prefab.instantiate() as SpellCastVFX
+		if cast_vfx:
+			get_tree().root.add_child(cast_vfx)
+			cast_vfx.global_position = spawn_pos
+			cast_vfx.setup(projectile_color, 0.75)
 
 	if attack_sound:
 		agent.play_sfx(attack_sound, 1.0, 1.3)

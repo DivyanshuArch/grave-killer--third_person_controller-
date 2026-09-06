@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://b4in6ddbkm7up"
+path="res://.godot/imported/character-female-a.obj-d8db04d96b8e11b39366bae1017488c0.mesh"
+
+[deps]
+
+files=["res://.godot/imported/character-female-a.obj-d8db04d96b8e11b39366bae1017488c0.mesh"]
+
+source_file="res://assets/kenney_mini-characters/Models/OBJ format/character-female-a.obj"
+dest_files=["res://.godot/imported/character-female-a.obj-d8db04d96b8e11b39366bae1017488c0.mesh", "res://.godot/imported/character-female-a.obj-d8db04d96b8e11b39366bae1017488c0.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=true
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

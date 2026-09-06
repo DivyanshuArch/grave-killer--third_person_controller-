@@ -11,7 +11,12 @@
 [ext_resource type="Resource" uid="uid://b123heavy001" path="res://Resources/Weapons/HeavyCannon.tres" id="10_ebec5"]
 [ext_resource type="Resource" uid="uid://c3yqmt1oemvnk" path="res://Resources/Weapons/Shotgun.tres" id="10_shotgun"]
 [ext_resource type="PackedScene" uid="uid://bgunhud00123" path="res://prefabs/ui/GunHUD.tscn" id="13_gunhud"]
+[ext_resource type="Script" uid="uid://b3gnac5y56so0" path="res://player/background_music_player.gd" id="13_yllr7"]
+[ext_resource type="AudioStream" uid="uid://b24jpbpe3xljl" path="res://assets/audio/music/SPINNER/Spinner LOOP 1.ogg" id="14_tqiix"]
 [ext_resource type="PackedScene" uid="uid://cwheel00123" path="res://prefabs/ui/WeaponWheel.tscn" id="14_weaponwheel"]
+[ext_resource type="AudioStream" uid="uid://7rr34pdchji3" path="res://assets/audio/music/SPINNER/Spinner LOOP 2.ogg" id="15_e7oew"]
+[ext_resource type="AudioStream" uid="uid://dajlrsg0kq88k" path="res://assets/audio/music/SPINNER/Spinner LOOP 3.ogg" id="16_c35mf"]
+[ext_resource type="AudioStream" uid="uid://bbyqlful02nkt" path="res://assets/audio/music/SPINNER/Spinner LOOP 4.ogg" id="17_65viv"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e5g8l"]
 resource_name = "colormap"
@@ -2977,5 +2982,44 @@ layout_mode = 1
 weapon_manager = NodePath("../../../WeaponManager")
 
 [node name="WeaponWheel" parent="HealthUI/Control" unique_id=98127391 node_paths=PackedStringArray("weapon_manager") instance=ExtResource("14_weaponwheel")]
+visible = false
 layout_mode = 1
 weapon_manager = NodePath("../../../WeaponManager")
+
+[node name="DamageFlash" type="ColorRect" parent="HealthUI/Control" unique_id=1982736451]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.9, 0.05, 0.05, 0)
+
+[node name="LowHealthVignette" type="ColorRect" parent="HealthUI/Control" unique_id=1982736452]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.8, 0, 0, 0)
+
+[node name="HitIndicatorContainer" type="Control" parent="HealthUI/Control" unique_id=1982736453]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="background_music_player" type="AudioStreamPlayer" parent="." unique_id=1277553918]
+bus = &"music"
+script = ExtResource("13_yllr7")
+playlist = Array[AudioStream]([ExtResource("14_tqiix"), ExtResource("15_e7oew"), ExtResource("16_c35mf"), ExtResource("17_65viv")])
+
+[node name="HurtAudioPlayer" type="AudioStreamPlayer" parent="." unique_id=1982736454]

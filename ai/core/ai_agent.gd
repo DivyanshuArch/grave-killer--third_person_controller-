@@ -2,6 +2,7 @@ class_name AIAgent
 extends CharacterBody3D
 
 static var global_debug_ranges_enabled: bool = false
+static var global_debug_freeze: bool = false
 
 @export_group("Base Movement & Physics")
 @export var walk_speed: float = 2.8
@@ -15,14 +16,27 @@ static var global_debug_ranges_enabled: bool = false
 @export var separation_weight: float = 1.0
 @export var separation_group: String = "enemy"
 
+@export_group("Vocalizations & Roars")
+@export var ambient_voice_sounds: Array = []
+@export var ambient_voice_interval_min: float = 3.5
+@export var ambient_voice_interval_max: float = 7.5
+@export var voice_pitch_min: float = 0.85
+@export var voice_pitch_max: float = 1.15
+@export var spawn_roar_sound: AudioStream = null
+
 @export_group("Base VFX & Audio")
 @export var blood_vfx_prefab: PackedScene = preload("res://prefabs/vfx/BloodSplatter.tscn")
 @export var xp_gem_prefab: PackedScene = preload("res://prefabs/pickups/XPGem.tscn")
+@export var coin_pickup_prefab: PackedScene = preload("res://prefabs/pickups/CoinPickup.tscn")
 @export var ammo_pickup_prefab: PackedScene = preload("res://prefabs/AmmoPickup.tscn")
 @export var health_pickup_prefab: PackedScene = preload("res://prefabs/pickups/HealthPickup.tscn")
 @export var loot_burst_vfx_prefab: PackedScene = preload("res://prefabs/vfx/LootBurstVFX.tscn")
 @export var damage_number_prefab: PackedScene = preload("res://prefabs/ui/DamageNumber3D.tscn")
 @export var base_xp_value: int = 1
+@export var min_xp_value: int = 1
+@export var max_xp_value: int = 4
+@export var min_coin_value: int = 5
+@export var max_coin_value: int = 50
 @export var ammo_drop_chance: float = 0.30
 @export var health_drop_chance: float = 0.25
 @export var hit_sound: AudioStream = preload("res://assets/audio/vfx/hit_impact.wav")
@@ -40,6 +54,7 @@ var hitbox: HitboxComponent
 var nav_agent: NavigationAgent3D
 var state_machine: AIStateMachine
 var sfx_player: AudioStreamPlayer3D
+var voice_player: AudioStreamPlayer3D
 var debug_mesh_instance: MeshInstance3D = null
 
 var target_player: Node3D = null # Active combat target (Player or Companion)
@@ -50,6 +65,7 @@ var flank_angle_offset: float = 0.0
 var target_bias_offset: float = 0.0
 var is_dead: bool = false
 var step_climb_cooldown: float = 0.0
+var ambient_voice_timer: float = 0.0
 
 var nav_update_timer: float = 0.0
 var nav_update_interval: float = 0.25
@@ -59,6 +75,7 @@ var separation_timer: float = 0.0
 func _ready() -> void:
 	nav_update_timer = randf_range(0.0, 0.25)
 	separation_timer = randf_range(0.0, 0.15)
+	ambient_voice_timer = randf_range(1.5, 4.5)
 	floor_max_angle = deg_to_rad(65.0)
 	floor_snap_length = 0.45
 	floor_constant_speed = true
@@ -71,12 +88,25 @@ func _ready() -> void:
 	# Locate and cache node references
 	_discover_nodes()
 
-	# Audio player setup
+	# SFX and Voice Audio players setup
 	sfx_player = AudioStreamPlayer3D.new()
 	sfx_player.name = "AgentSFXPlayer"
 	sfx_player.max_distance = 30.0
 	sfx_player.unit_size = 5.0
 	add_child(sfx_player)
+
+	voice_player = AudioStreamPlayer3D.new()
+	voice_player.name = "AgentVoicePlayer"
+	voice_player.max_distance = 32.0
+	voice_player.unit_size = 6.5
+	add_child(voice_player)
+
+	# Spawn Roar if configured
+	if spawn_roar_sound:
+		get_tree().create_timer(randf_range(0.1, 0.4)).timeout.connect(func():
+			if not is_dead and is_instance_valid(self):
+				play_voice(spawn_roar_sound, voice_pitch_min, voice_pitch_max)
+		)
 
 	# Health component setup
 	if health_component:
@@ -107,11 +137,40 @@ func _unhandled_input(event: InputEvent) -> void:
 		global_debug_ranges_enabled = not global_debug_ranges_enabled
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if global_debug_freeze:
+		velocity = Vector3.ZERO
+		return
+
+	if not is_dead:
+		_process_ambient_vocals(delta)
+
 	if debug_show_detection_range or global_debug_ranges_enabled:
 		_update_debug_visualizer()
 	elif debug_mesh_instance and debug_mesh_instance.visible:
 		debug_mesh_instance.visible = false
+
+
+func _process_ambient_vocals(delta: float) -> void:
+	if ambient_voice_sounds.is_empty():
+		return
+
+	ambient_voice_timer -= delta
+	if ambient_voice_timer <= 0.0:
+		ambient_voice_timer = randf_range(ambient_voice_interval_min, ambient_voice_interval_max)
+		if is_instance_valid(target_player):
+			var dist = global_position.distance_to(target_player.global_position)
+			if dist <= 24.0:
+				var snd = ambient_voice_sounds.pick_random()
+				if snd and snd is AudioStream:
+					play_voice(snd, voice_pitch_min, voice_pitch_max)
+
+
+func play_voice(stream: AudioStream, pitch_min: float = 0.85, pitch_max: float = 1.15) -> void:
+	if stream and voice_player:
+		voice_player.stream = stream
+		voice_player.pitch_scale = randf_range(pitch_min, pitch_max)
+		voice_player.play()
 
 
 func _update_debug_visualizer() -> void:
@@ -503,14 +562,23 @@ func _on_died() -> void:
 		if gem:
 			get_tree().root.add_child(gem)
 			gem.global_position = global_position + Vector3(0, 0.4, 0)
-			if base_xp_value >= 100:
-				gem.gem_type = XPGem.GemType.GOLD
-			elif base_xp_value >= 25:
-				gem.gem_type = XPGem.GemType.PURPLE
-			elif base_xp_value >= 5:
-				gem.gem_type = XPGem.GemType.BLUE
-			else:
-				gem.gem_type = XPGem.GemType.GREEN
+			var dropped_xp: int = randi_range(min_xp_value, max_xp_value)
+			if base_xp_value > max_xp_value:
+				dropped_xp = randi_range(base_xp_value, int(base_xp_value * 1.5))
+			if is_instance_valid(last_attacker):
+				var up_mgr = last_attacker.find_child("UpgradeManager", true, false)
+				if up_mgr and "ep_harvest_bonus" in up_mgr:
+					dropped_xp += int(up_mgr.ep_harvest_bonus)
+			gem.set_xp_value(dropped_xp)
+
+	# Spawn Coin Drop (5 to 50 coins)
+	if coin_pickup_prefab:
+		var coin_drop = coin_pickup_prefab.instantiate() as CoinPickup
+		if coin_drop:
+			get_tree().root.add_child(coin_drop)
+			coin_drop.global_position = global_position + Vector3(randf_range(-0.3, 0.3), 0.4, randf_range(-0.3, 0.3))
+			var dropped_coins: int = randi_range(min_coin_value, max_coin_value)
+			coin_drop.set_coin_value(dropped_coins)
 
 	# Spawn Ammo Drop Chance
 	if ammo_pickup_prefab and randf() < ammo_drop_chance:

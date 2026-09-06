@@ -18,6 +18,7 @@ extends CharacterBody3D
 ]
 @export var jump_sound: AudioStream = preload("res://assets/audio/player/jump.wav")
 @export var land_sound: AudioStream = preload("res://assets/audio/player/land.wav")
+@export var hurt_sound: AudioStream = preload("res://assets/audio/vfx/hit_impact.wav")
 @export var step_distance: float = 2.4
 
 @export_group("Camera Controls & Inversion")
@@ -56,6 +57,11 @@ extends CharacterBody3D
 @export var min_camera_distance: float = 0.25
 @export var focal_point_height: float = 0.95
 
+@export_group("Heal Ability")
+@export var heal_amount: float = 45.0
+@export var heal_cooldown: float = 16.0
+var heal_cooldown_timer: float = 0.0
+
 @export_group("Downed & Revive")
 @export var world_progress_bar_prefab: PackedScene = preload("res://prefabs/ui/WorldProgressBar3D.tscn")
 @export var max_bleedout_time: float = 20.0
@@ -69,7 +75,16 @@ extends CharacterBody3D
 @onready var weapon_manager: WeaponManager = $WeaponManager if has_node("WeaponManager") else null
 @onready var health_bar: ProgressBar = $HealthUI/Control/HealthBar if has_node("HealthUI/Control/HealthBar") else null
 @onready var weapon_wheel: WeaponWheel = find_child("WeaponWheel", true, false) as WeaponWheel
+@onready var hurt_audio_player: AudioStreamPlayer = $HurtAudioPlayer if has_node("HurtAudioPlayer") else null
+@onready var damage_flash_rect: ColorRect = $HealthUI/Control/DamageFlash if has_node("HealthUI/Control/DamageFlash") else null
+@onready var low_health_vignette: ColorRect = $HealthUI/Control/LowHealthVignette if has_node("HealthUI/Control/LowHealthVignette") else null
+@onready var hit_indicator_container: Control = $HealthUI/Control/HitIndicatorContainer if has_node("HealthUI/Control/HitIndicatorContainer") else null
+
 var upgrade_manager: UpgradeManager = null
+
+var damage_flash_tween: Tween = null
+var mesh_flash_tween: Tween = null
+var health_shake_tween: Tween = null
 
 var bleedout_bar_3d: WorldProgressBar3D
 var downed_bleedout_timer: float = 20.0
@@ -78,6 +93,8 @@ var is_dead: bool = false
 var is_downed: bool = false
 var is_aiming: bool = false
 var is_shooting: bool = false
+var is_in_vehicle: bool = false
+var active_vehicle: Node3D = null
 var was_on_floor: bool = true
 var previous_y_velocity: float = 0.0
 
@@ -281,8 +298,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if is_dead:
 		return
 
-	# Handle 2-axis mouse motion for camera when weapon wheel is NOT open
-	if event is InputEventMouseMotion:
+	# Handle 2-axis mouse & touchscreen drag motion for camera when weapon wheel is NOT open
+	if event is InputEventMouseMotion or event is InputEventScreenDrag:
 		if weapon_wheel and weapon_wheel.is_open:
 			return
 
@@ -331,11 +348,24 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("weapon_5"):
 			weapon_manager.equip_weapon(4)
 
+	# Heal Ability Input [Q] or [V]
+	if (event.is_action_pressed("heal_ability") or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_V or event.keycode == KEY_V))):
+		use_heal_ability()
+
 	if event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _physics_process(delta: float) -> void:
+	if heal_cooldown_timer > 0.0:
+		heal_cooldown_timer = maxf(0.0, heal_cooldown_timer - delta)
+
+	# In vehicle: Sync position directly with vehicle and follow
+	if is_in_vehicle and is_instance_valid(active_vehicle):
+		global_position = active_vehicle.global_position
+		camera_rig.global_position = active_vehicle.global_position + Vector3(0, 0.5, 0)
+		return
+
 	# Camera Rig follows player position smoothly
 	var target_pos: Vector3 = global_position
 	camera_rig.global_position.x = target_pos.x
@@ -393,7 +423,7 @@ func _physics_process(delta: float) -> void:
 	var input_dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var cam_basis: Basis = camera_rig.global_transform.basis
 	var forward: Vector3 = Vector3(cam_basis.z.x, 0.0, cam_basis.z.z).normalized()
-	var right: Vector3 = Vector3(cam_basis.x.x, 0.0, cam_basis.x.x).normalized()
+	var right: Vector3 = Vector3(cam_basis.x.x, 0.0, cam_basis.x.z).normalized()
 	var move_direction: Vector3 = (right * input_dir.x + forward * input_dir.y).normalized()
 
 	# Mesh Horizontal Orientation (When aiming/shooting, mesh faces camera direction; otherwise faces movement)
@@ -447,6 +477,7 @@ func play_footstep_sound() -> void:
 func _process(delta: float) -> void:
 	# Rotate torso in X axis directly according to camera look pitch (Up/Down)
 	update_torso_pitch(delta)
+	update_low_health_vignette(delta)
 
 
 func update_torso_pitch(delta: float) -> void:
@@ -636,15 +667,171 @@ func _on_health_changed(current: float, max_val: float) -> void:
 		health_bar.value = current
 
 
-func take_damage(amount: float, _attacker_node: Node = null, _is_crit: bool = false, _knockback_force: float = 0.0) -> void:
+func take_damage(amount: float, attacker_node: Node = null, is_crit: bool = false, knockback_force: float = 0.0) -> void:
 	if is_dead or is_downed:
+		return
+	if is_in_vehicle and is_instance_valid(active_vehicle):
+		if active_vehicle.has_method("take_damage"):
+			active_vehicle.take_damage(amount, attacker_node, is_crit, knockback_force)
 		return
 	var actual_dmg = amount * RunSettings.get_multipliers().get("damage_mult", 1.0)
 	if upgrade_manager and upgrade_manager.armor_reduction > 0.0:
 		actual_dmg *= (1.0 - upgrade_manager.armor_reduction)
 	if health_component:
 		health_component.take_damage(actual_dmg)
-		add_trauma(clampf(actual_dmg / 30.0, 0.25, 0.75))
+		play_hit_feedback(actual_dmg, attacker_node)
+
+
+func play_hit_feedback(amount: float, attacker_node: Node = null) -> void:
+	# 1. Play Hurt Audio SFX
+	if hurt_sound:
+		if not hurt_audio_player:
+			hurt_audio_player = find_child("HurtAudioPlayer", true, false) as AudioStreamPlayer
+		if hurt_audio_player:
+			hurt_audio_player.stream = hurt_sound
+			hurt_audio_player.pitch_scale = randf_range(0.88, 1.12)
+			hurt_audio_player.play()
+
+	# 2. Red Screen Damage Flash
+	if not damage_flash_rect:
+		damage_flash_rect = find_child("DamageFlash", true, false) as ColorRect
+	if damage_flash_rect:
+		if damage_flash_tween:
+			damage_flash_tween.kill()
+		damage_flash_rect.visible = true
+		var hp_max = health_component.max_health if health_component else 100.0
+		var intensity = clampf((amount / maxf(hp_max, 1.0)) * 2.2 + 0.25, 0.3, 0.75)
+		damage_flash_rect.color = Color(0.9, 0.05, 0.05, intensity)
+
+		damage_flash_tween = create_tween()
+		damage_flash_tween.tween_property(damage_flash_rect, "color:a", 0.0, 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		damage_flash_tween.finished.connect(func(): if damage_flash_rect: damage_flash_rect.visible = false)
+
+	# 3. Directional Hit Indicator Arc
+	if is_instance_valid(attacker_node):
+		spawn_directional_indicator(attacker_node)
+
+	# 4. Player Mesh Hit Reaction (Scale Recoil)
+	if visual_mesh:
+		if mesh_flash_tween:
+			mesh_flash_tween.kill()
+		mesh_flash_tween = create_tween()
+		mesh_flash_tween.tween_property(visual_mesh, "scale", Vector3(1.06, 0.94, 1.06), 0.05).set_trans(Tween.TRANS_QUAD)
+		mesh_flash_tween.tween_property(visual_mesh, "scale", Vector3.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+	# 5. Health Bar Shake
+	if health_bar:
+		if health_shake_tween:
+			health_shake_tween.kill()
+		var orig_pivot = health_bar.pivot_offset
+		health_bar.pivot_offset = health_bar.size * 0.5
+		health_shake_tween = create_tween()
+		health_shake_tween.tween_property(health_bar, "scale", Vector2(1.12, 1.12), 0.05).set_trans(Tween.TRANS_QUAD)
+		health_shake_tween.tween_property(health_bar, "scale", Vector2.ONE, 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		health_shake_tween.finished.connect(func(): if health_bar: health_bar.pivot_offset = orig_pivot)
+
+	# 6. Camera Trauma Shake Kick
+	var trauma_add = clampf(amount / 25.0, 0.3, 0.8)
+	add_trauma(trauma_add)
+
+
+func spawn_directional_indicator(attacker_node: Node) -> void:
+	if not hit_indicator_container:
+		hit_indicator_container = find_child("HitIndicatorContainer", true, false) as Control
+	if not hit_indicator_container:
+		return
+
+	var arc = HitIndicatorArc.new()
+	arc.attacker_node = attacker_node
+	arc.camera_rig = camera_rig
+	arc.player = self
+	hit_indicator_container.add_child(arc)
+
+
+func update_low_health_vignette(delta: float) -> void:
+	if not low_health_vignette:
+		low_health_vignette = find_child("LowHealthVignette", true, false) as ColorRect
+	if not low_health_vignette or not health_component:
+		return
+
+	if is_dead or is_downed:
+		low_health_vignette.visible = false
+		return
+
+	var hp_pct = health_component.current_health / maxf(health_component.max_health, 1.0)
+	if hp_pct < 0.35:
+		low_health_vignette.visible = true
+		var severity = (1.0 - (hp_pct / 0.35))
+		var pulse = (0.35 + 0.22 * sin(Time.get_ticks_msec() * 0.007)) * severity
+		low_health_vignette.color = Color(0.8, 0.02, 0.02, pulse)
+	else:
+		if low_health_vignette.color.a > 0.0:
+			low_health_vignette.color.a = move_toward(low_health_vignette.color.a, 0.0, delta * 3.0)
+			if low_health_vignette.color.a <= 0.0:
+				low_health_vignette.visible = false
+
+
+class HitIndicatorArc extends Control:
+	var attacker_node: Node = null
+	var camera_rig: Node3D = null
+	var player: Node3D = null
+	var lifetime: float = 0.65
+	var elapsed: float = 0.0
+
+	func _init() -> void:
+		anchors_preset = Control.PRESET_FULL_RECT
+		anchor_right = 1.0
+		anchor_bottom = 1.0
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _process(delta: float) -> void:
+		elapsed += delta
+		if elapsed >= lifetime or not is_instance_valid(player):
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		if not is_instance_valid(player) or not is_instance_valid(camera_rig):
+			return
+
+		var alpha = clampf(1.0 - (elapsed / lifetime), 0.0, 1.0)
+		var center = get_viewport_rect().size * 0.5
+		var angle: float = 0.0
+
+		if is_instance_valid(attacker_node):
+			var cam_basis = camera_rig.global_transform.basis
+			var cam_forward = -cam_basis.z
+			cam_forward.y = 0.0
+			if cam_forward.length_squared() > 0.01:
+				cam_forward = cam_forward.normalized()
+			var cam_right = cam_basis.x
+			cam_right.y = 0.0
+			if cam_right.length_squared() > 0.01:
+				cam_right = cam_right.normalized()
+
+			var dir_to_attacker = (attacker_node.global_position - player.global_position)
+			dir_to_attacker.y = 0.0
+			if dir_to_attacker.length_squared() > 0.01:
+				dir_to_attacker = dir_to_attacker.normalized()
+				var forward_dot = cam_forward.dot(dir_to_attacker)
+				var right_dot = cam_right.dot(dir_to_attacker)
+				angle = atan2(right_dot, forward_dot)
+
+		var radius = minf(center.x, center.y) * 0.42
+		var fwd_vec = Vector2.UP.rotated(angle)
+		var side_vec = fwd_vec.orthogonal()
+		var indicator_pos = center + fwd_vec * radius
+
+		var p1 = indicator_pos + fwd_vec * 20.0
+		var p2 = indicator_pos - fwd_vec * 10.0 + side_vec * 14.0
+		var p3 = indicator_pos - fwd_vec * 4.0
+		var p4 = indicator_pos - fwd_vec * 10.0 - side_vec * 14.0
+
+		var points = PackedVector2Array([p1, p2, p3, p4])
+		var col = Color(1.0, 0.12, 0.12, 0.85 * alpha)
+		draw_colored_polygon(points, col)
+		draw_polyline(PackedVector2Array([p1, p2, p3, p4, p1]), Color(1.0, 0.88, 0.88, 0.95 * alpha), 2.0)
 
 
 func enter_downed_state() -> void:
@@ -694,6 +881,8 @@ func permadeath() -> void:
 
 func die() -> void:
 	if not is_downed and not is_dead:
+		if upgrade_manager and upgrade_manager.has_method("try_phoenix_revive") and upgrade_manager.try_phoenix_revive():
+			return
 		# If single player roguelite run with no allies, trigger death directly or downed
 		var allies = get_tree().get_nodes_in_group("allies") + get_tree().get_nodes_in_group("companion")
 		var has_living_ally = false
@@ -723,3 +912,94 @@ func revive(amount: float = 65.0) -> void:
 		health_component.health_changed.emit(amount, health_component.max_health)
 	if anim_tree and anim_tree.active:
 		anim_tree.set("parameters/death_blend/blend_amount", 0.0)
+
+
+func use_heal_ability() -> bool:
+	if is_dead or is_downed or is_in_vehicle or heal_cooldown_timer > 0.0:
+		return false
+	if health_component and health_component.current_health >= health_component.max_health:
+		return false
+
+	heal_cooldown_timer = heal_cooldown
+
+	if health_component:
+		health_component.heal(heal_amount)
+
+	# Play Heal Sound
+	if movement_sfx_player:
+		movement_sfx_player.stream = preload("res://assets/audio/ui/pickup_ammo.wav")
+		movement_sfx_player.pitch_scale = 1.35
+		movement_sfx_player.play()
+
+	# Floating Heal Text
+	var dmg_num_prefab = preload("res://prefabs/ui/DamageNumber3D.tscn")
+	if dmg_num_prefab:
+		var dmg_lbl = dmg_num_prefab.instantiate() as DamageNumber3D
+		if dmg_lbl:
+			get_tree().root.add_child(dmg_lbl)
+			dmg_lbl.global_position = global_position + Vector3(0, 1.2, 0)
+			dmg_lbl.text = "+%d HP" % int(heal_amount)
+			dmg_lbl.modulate = Color(0.2, 1.0, 0.4)
+
+	# Green sparkle burst
+	if visual_mesh:
+		var tw = create_tween()
+		tw.tween_property(visual_mesh, "scale", Vector3(1.15, 1.15, 1.15), 0.08)
+		tw.tween_property(visual_mesh, "scale", Vector3.ONE, 0.12)
+
+	return true
+
+
+func enter_vehicle(veh: Node3D) -> void:
+	is_in_vehicle = true
+	active_vehicle = veh
+	velocity = Vector3.ZERO
+
+	if visual_mesh:
+		visual_mesh.visible = false
+
+	var col = find_child("CollisionShape3D", false, false) as CollisionShape3D
+	if col:
+		col.set_deferred("disabled", true)
+
+	var hitbox = find_child("HitboxComponent", true, false) as Area3D
+	if hitbox:
+		hitbox.set_deferred("monitorable", false)
+		hitbox.set_deferred("monitoring", false)
+
+	# Hide all Player UI
+	var health_ui = find_child("HealthUI", true, false)
+	if health_ui:
+		health_ui.visible = false
+
+	var rogue_hud = get_tree().root.find_child("RogueliteHUD", true, false)
+	if rogue_hud:
+		rogue_hud.visible = false
+
+
+func exit_vehicle(exit_pos: Vector3) -> void:
+	is_in_vehicle = false
+	active_vehicle = null
+	global_position = exit_pos
+	velocity = Vector3.ZERO
+
+	if visual_mesh:
+		visual_mesh.visible = true
+
+	var col = find_child("CollisionShape3D", false, false) as CollisionShape3D
+	if col:
+		col.set_deferred("disabled", false)
+
+	var hitbox = find_child("HitboxComponent", true, false) as Area3D
+	if hitbox:
+		hitbox.set_deferred("monitorable", true)
+		hitbox.set_deferred("monitoring", true)
+
+	# Restore all Player UI
+	var health_ui = find_child("HealthUI", true, false)
+	if health_ui:
+		health_ui.visible = true
+
+	var rogue_hud = get_tree().root.find_child("RogueliteHUD", true, false)
+	if rogue_hud:
+		rogue_hud.visible = true

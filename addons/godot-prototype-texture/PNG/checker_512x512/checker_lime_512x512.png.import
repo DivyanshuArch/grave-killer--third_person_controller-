@@ -4,15 +4,16 @@ importer="texture"
 type="CompressedTexture2D"
 uid="uid://bljxjgoy3xdm5"
 path.s3tc="res://.godot/imported/checker_lime_512x512.png-3fccde0eb0caa2f7ea222f90cd2e6f6b.s3tc.ctex"
+path.etc2="res://.godot/imported/checker_lime_512x512.png-3fccde0eb0caa2f7ea222f90cd2e6f6b.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
 source_file="res://addons/godot-prototype-texture/PNG/checker_512x512/checker_lime_512x512.png"
-dest_files=["res://.godot/imported/checker_lime_512x512.png-3fccde0eb0caa2f7ea222f90cd2e6f6b.s3tc.ctex"]
+dest_files=["res://.godot/imported/checker_lime_512x512.png-3fccde0eb0caa2f7ea222f90cd2e6f6b.s3tc.ctex", "res://.godot/imported/checker_lime_512x512.png-3fccde0eb0caa2f7ea222f90cd2e6f6b.etc2.ctex"]
 
 [params]
 

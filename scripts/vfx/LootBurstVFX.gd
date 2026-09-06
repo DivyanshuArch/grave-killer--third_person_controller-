@@ -16,9 +16,10 @@ func _ready() -> void:
 		
 	if ring_mesh:
 		ring_mesh.scale = Vector3(0.2, 0.2, 0.2)
+		ring_mesh.transparency = 0.0
 		var tween = create_tween()
 		tween.tween_property(ring_mesh, "scale", Vector3(2.5, 0.2, 2.5), 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.parallel().tween_property(ring_mesh, "modulate:a", 0.0, 0.45)
+		tween.parallel().tween_property(ring_mesh, "transparency", 1.0, 0.45)
 
 	if light:
 		var ltween = create_tween()

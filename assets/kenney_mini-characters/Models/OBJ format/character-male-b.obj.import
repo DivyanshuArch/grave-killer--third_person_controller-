@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bnq864agca57o"
+path="res://.godot/imported/character-male-b.obj-8e9711cbf097f738254a6b71d2d1dc4a.mesh"
+
+[deps]
+
+files=["res://.godot/imported/character-male-b.obj-8e9711cbf097f738254a6b71d2d1dc4a.mesh"]
+
+source_file="res://assets/kenney_mini-characters/Models/OBJ format/character-male-b.obj"
+dest_files=["res://.godot/imported/character-male-b.obj-8e9711cbf097f738254a6b71d2d1dc4a.mesh", "res://.godot/imported/character-male-b.obj-8e9711cbf097f738254a6b71d2d1dc4a.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=true
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

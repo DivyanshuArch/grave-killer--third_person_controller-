@@ -28,7 +28,7 @@ extends AIState
 @export var special_cooldown: float = 3.5
 
 @export_group("Audio")
-@export var footstep_sounds: Array[AudioStream] = []
+@export var footstep_sounds: Array = []
 
 var time_alive: float = 0.0
 var strafe_dir: float = 1.0

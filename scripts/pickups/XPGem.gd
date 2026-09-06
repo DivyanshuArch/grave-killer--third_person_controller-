@@ -50,21 +50,30 @@ func _exit_tree() -> void:
 	active_gems.erase(self)
 
 
+func set_xp_value(val: int) -> void:
+	xp_value = val
+	if xp_value >= 100:
+		gem_type = GemType.GOLD
+	elif xp_value >= 25:
+		gem_type = GemType.PURPLE
+	elif xp_value >= 5:
+		gem_type = GemType.BLUE
+	else:
+		gem_type = GemType.GREEN
+	_setup_visuals()
+
+
 func _setup_visuals() -> void:
 	var gem_color: Color = Color(0.2, 1.0, 0.3)
 	match gem_type:
 		GemType.GREEN:
 			gem_color = Color(0.2, 1.0, 0.4)
-			xp_value = 1
 		GemType.BLUE:
 			gem_color = Color(0.2, 0.6, 1.0)
-			xp_value = 5
 		GemType.PURPLE:
 			gem_color = Color(0.85, 0.2, 1.0)
-			xp_value = 25
 		GemType.GOLD:
 			gem_color = Color(1.0, 0.85, 0.2)
-			xp_value = 100
 
 	if light:
 		light.light_color = gem_color

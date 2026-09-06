@@ -35,6 +35,13 @@ func _ready() -> void:
 	sprint_speed = 5.8
 	base_walk_speed = walk_speed
 	base_sprint_speed = sprint_speed
+	
+	spawn_roar_sound = dash_sound
+	ambient_voice_sounds = [dash_sound, bite_sound]
+	voice_pitch_min = 0.85
+	voice_pitch_max = 1.15
+	ambient_voice_interval_min = 3.5
+	ambient_voice_interval_max = 6.5
 
 	_ensure_state_machine()
 	super._ready()
@@ -71,6 +78,8 @@ func _ensure_state_machine() -> void:
 		attack_state.attack_cooldown = attack_cooldown
 		attack_state.lunge_speed = 3.2
 		attack_state.attack_sound = bite_sound
+		attack_state.slash_color = Color(0.95, 0.05, 0.2)
+		attack_state.slash_scale = 1.25
 		attack_state.return_state_name = "Chase"
 		state_machine.add_child(attack_state)
 

@@ -8,9 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://b4dqxv0gimyci" path="res://assets/kenney_graveyard-kit_5.0/Models/GLB format/pumpkin-tall-carved.glb" id="4_o2b45"]
 [ext_resource type="PackedScene" uid="uid://dpdqbkooypksl" path="res://prefabs/AmmoPickup.tscn" id="5_pickup"]
 [ext_resource type="PackedScene" uid="uid://dvwxqyt4c0qu2" path="res://assets/kenney_fantasy-town-kit_2.0/Models/GLB format/cart.glb" id="6_vohf3"]
-[ext_resource type="PackedScene" uid="uid://d2kxuj3fvsm0t" path="res://ai/zombie_ai.tscn" id="6_zombie"]
 [ext_resource type="PackedScene" uid="uid://bdeiffc7wuu84" path="res://assets/kenney_graveyard-kit_5.0/Models/GLB format/crypt-b.glb" id="10_5jeqc"]
-[ext_resource type="PackedScene" uid="uid://b76kikppoc8xo" path="res://ai/companion_ai.tscn" id="10_companion"]
 [ext_resource type="PackedScene" uid="uid://bfurq8juhkx4l" path="res://assets/kenney_graveyard-kit_5.0/Models/GLB format/fence.glb" id="11_vohf3"]
 [ext_resource type="PackedScene" uid="uid://cvkbx0jqaddtv" path="res://assets/kenney_graveyard-kit_5.0/Models/GLB format/hay-bale-bundled.glb" id="12_acn3o"]
 [ext_resource type="PackedScene" uid="uid://dsduh3g63wsmq" path="res://prefabs/environment/fantasy_town/stairs_and_roads/stairs_wide_wood_handrail.tscn" id="12_apsoc"]
@@ -24,10 +22,8 @@
 [ext_resource type="PackedScene" uid="uid://k3h0c6wstan0" path="res://prefabs/environment/fantasy_town/walls_and_structures/balcony_wall_fence.tscn" id="23_pmgrc"]
 [ext_resource type="PackedScene" uid="uid://73frx4pi7fvh" path="res://prefabs/environment/fantasy_town/stairs_and_roads/planks.tscn" id="24_kpou8"]
 [ext_resource type="PackedScene" uid="uid://drrblt5xypfsv" path="res://prefabs/environment/fantasy_town/walls_and_structures/wall_wood_half.tscn" id="26_i3ok7"]
-[ext_resource type="PackedScene" uid="uid://dghostai001" path="res://ai/ghost_ai.tscn" id="27_apsoc"]
 [ext_resource type="PackedScene" uid="uid://dhp7sabpfm7q1" path="res://prefabs/environment/fantasy_town/roofs/roof_high_gable_top.tscn" id="27_p7i1g"]
 [ext_resource type="PackedScene" uid="uid://dqoy0puelmoen" path="res://prefabs/environment/fantasy_town/walls_and_structures/poles.tscn" id="28_32g3r"]
-[ext_resource type="PackedScene" uid="uid://cvampireai001" path="res://ai/vampire_ai.tscn" id="28_y72ca"]
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_8008c"]
 panorama = ExtResource("2_acn3o")
@@ -702,22 +698,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.8, 14)
 weapon_type_name = "Pulse Rifle"
 ammo_amount = 60
 respawn_time = 5.0
-
-[node name="zombie_ai" parent="." unique_id=222667887 instance=ExtResource("6_zombie")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 11.4580555, 0.5, -26.63712)
-debug_show_detection_range = true
-
-[node name="CompanionAI" parent="." unique_id=369852147 instance=ExtResource("10_companion")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.746664, 1.2295365, 19.414371)
-
-[node name="GhostAI" parent="." unique_id=456123789 instance=ExtResource("27_apsoc")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.316975, 4, -6.825943)
-
-[node name="zombie_ai2" parent="." unique_id=58421836 instance=ExtResource("6_zombie")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 14.957927, 2.0813646, 8.843227)
-
-[node name="VampireAI" parent="." unique_id=654123987 instance=ExtResource("28_y72ca")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.115607, 2.5424058, 2.967225)
 
 [editable path="NavigationRegion3D/pumpkin-tall-carved2"]
 [editable path="NavigationRegion3D/stall-red2"]

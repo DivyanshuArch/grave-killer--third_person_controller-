@@ -7,12 +7,13 @@ signal died
 
 @export var max_health: float = 100.0
 var current_health: float
+var is_god_mode: bool = false
 
 func _ready() -> void:
 	current_health = max_health
 
 func take_damage(amount: float) -> void:
-	if current_health <= 0:
+	if current_health <= 0 or is_god_mode:
 		return
 		
 	current_health = clamp(current_health - amount, 0.0, max_health)

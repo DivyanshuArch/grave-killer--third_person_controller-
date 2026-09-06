@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bqrnu4l1qk8de"
+path="res://.godot/imported/Foreword LOOP 2.ogg-5f6777c84ba3a0c7c3d1a255ecba55ce.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/music/FOREWORD/Foreword LOOP 2.ogg"
+dest_files=["res://.godot/imported/Foreword LOOP 2.ogg-5f6777c84ba3a0c7c3d1a255ecba55ce.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

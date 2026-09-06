@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://cgunnerai001"]
+
+[ext_resource type="Script" uid="uid://b2b1voq4ytqea" path="res://ai/gunner_ai.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://72rqm0i5i56v" path="res://assets/kenney_mini-characters/Models/GLB format/character-male-d.glb" id="2_model"]
+[ext_resource type="Script" uid="uid://dw4xrtpb11yvi" path="res://scripts/HealthComponent.gd" id="3_health"]
+[ext_resource type="Script" uid="uid://by7i5117ul5ts" path="res://scripts/HitboxComponent.gd" id="4_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gunner"]
+radius = 0.35
+height = 1.2
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_36aaa"]
+radius = 0.18896484
+height = 0.6486328
+
+[node name="GunnerAI" type="CharacterBody3D" unique_id=769527077]
+collision_layer = 2
+script = ExtResource("1_script")
+
+[node name="character-male-d" parent="." unique_id=1813169548 instance=ExtResource("2_model")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="HealthComponent" type="Node" parent="." unique_id=1911970820]
+script = ExtResource("3_health")
+max_health = 90.0
+
+[node name="HitboxComponent" type="Area3D" parent="." unique_id=1663894869 node_paths=PackedStringArray("health_component")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_hitbox")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxComponent" unique_id=1691884676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("CapsuleShape3D_gunner")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=651605882]
+path_desired_distance = 0.5
+path_max_distance = 3.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1312547661]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31240234, 0)
+shape = SubResource("CapsuleShape3D_36aaa")

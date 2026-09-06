@@ -22,7 +22,7 @@ extends AIAgent
 @export var enrage_sound: AudioStream = preload("res://assets/audio/weapons/cannon_fire.wav")
 
 @export_group("Audio")
-@export var footstep_sounds: Array[AudioStream] = [
+@export var footstep_sounds: Array = [
 	preload("res://assets/audio/player/footstep_1.wav"),
 	preload("res://assets/audio/player/footstep_2.wav"),
 	preload("res://assets/audio/player/footstep_3.wav")
@@ -42,6 +42,11 @@ func _ready() -> void:
 	sprint_speed = 3.6
 	original_walk_speed = walk_speed
 	original_sprint_speed = sprint_speed
+	
+	spawn_roar_sound = preload("res://assets/audio/player/land.wav")
+	ambient_voice_sounds = [preload("res://assets/audio/player/land.wav"), preload("res://assets/audio/vfx/hit_impact.wav")]
+	voice_pitch_min = 0.55
+	voice_pitch_max = 0.75
 
 	_ensure_state_machine()
 	super._ready()
@@ -74,6 +79,7 @@ func _ensure_state_machine() -> void:
 		attack_state.attack_cooldown = attack_cooldown
 		attack_state.lunge_speed = lunge_speed
 		attack_state.attack_sound = attack_sound
+		attack_state.slash_color = Color(0.95, 0.2, 0.1)
 		attack_state.return_state_name = "Chase"
 		state_machine.add_child(attack_state)
 

@@ -1,0 +1,176 @@
+[gd_scene format=3 uid="uid://ctp8qesm3xkj7"]
+
+[ext_resource type="Script" uid="uid://cbgwadjjdibjo" path="res://scripts/ui/VehicleMobileControls.gd" id="1_vctrl"]
+[ext_resource type="Texture2D" uid="uid://cu4biu6e7yjws" path="res://assets/mobile-controls-ui/Vector/Style A/button_circle.svg" id="2_btncircle"]
+[ext_resource type="Texture2D" uid="uid://e4i7jwwcprth" path="res://assets/mobile-controls-ui/Vector/Highlights A/button_circle_highlight.svg" id="3_btncirclehl"]
+[ext_resource type="Texture2D" uid="uid://b1qhw1qksvyt4" path="res://assets/mobile-controls-ui/Vector/Style A/direction_left.svg" id="4_dirleft"]
+[ext_resource type="Texture2D" uid="uid://37cptbtq4yaw" path="res://assets/mobile-controls-ui/Vector/Highlights A/direction_left_highlight.svg" id="5_dirlefthl"]
+[ext_resource type="Texture2D" uid="uid://cun2l1x121psj" path="res://assets/mobile-controls-ui/Vector/Style A/direction_right.svg" id="6_dirright"]
+[ext_resource type="Texture2D" uid="uid://dbplysberh1lu" path="res://assets/mobile-controls-ui/Vector/Highlights A/direction_right_highlight.svg" id="7_dirrighthl"]
+[ext_resource type="Texture2D" uid="uid://bfnh761emsbi7" path="res://assets/mobile-controls-ui/Vector/Icons/icon_pedal.svg" id="8_iconpedal"]
+[ext_resource type="Texture2D" uid="uid://b7ufqbml7xk60" path="res://assets/mobile-controls-ui/Vector/Icons/icon_pedal_brake.svg" id="9_iconpedalbrake"]
+[ext_resource type="Texture2D" uid="uid://dqstad25ma0fv" path="res://assets/mobile-controls-ui/Vector/Icons/icon_burst.svg" id="10_iconburst"]
+[ext_resource type="Texture2D" uid="uid://du7uhae2jdn5j" path="res://assets/mobile-controls-ui/Vector/Icons/icon_hand.svg" id="11_iconhand"]
+[ext_resource type="Texture2D" uid="uid://ckj3ewt83x0jg" path="res://assets/mobile-controls-ui/Vector/Icons/icon_sound.svg" id="12_iconsound"]
+[ext_resource type="Texture2D" uid="uid://cpwfab4gv7ejb" path="res://assets/mobile-controls-ui/Vector/Icons/icon_arrow.svg" id="13_iconclose"]
+
+[node name="VehicleMobileControls" type="Control" unique_id=1580492956]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_vctrl")
+
+[node name="LeftSteeringCluster" type="Control" parent="." unique_id=1355412789]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -220.0
+offset_right = 260.0
+offset_bottom = -20.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="SteerLeftButton" type="TouchScreenButton" parent="LeftSteeringCluster" unique_id=1159617368]
+position = Vector2(10, 50)
+scale = Vector2(1.5, 1.5)
+texture_normal = ExtResource("4_dirleft")
+texture_pressed = ExtResource("5_dirlefthl")
+action = "move_left"
+
+[node name="SteerRightButton" type="TouchScreenButton" parent="LeftSteeringCluster" unique_id=1230104092]
+position = Vector2(125, 50)
+scale = Vector2(1.5, 1.5)
+texture_normal = ExtResource("6_dirright")
+texture_pressed = ExtResource("7_dirrighthl")
+action = "move_right"
+
+[node name="RightDriveCluster" type="Control" parent="." unique_id=317825729]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -380.0
+offset_top = -360.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="GasButton" type="TouchScreenButton" parent="RightDriveCluster" unique_id=125840653]
+position = Vector2(240, 180)
+scale = Vector2(1.6, 1.6)
+texture_normal = ExtResource("2_btncircle")
+texture_pressed = ExtResource("3_btncirclehl")
+action = "move_up"
+
+[node name="Icon" type="TextureRect" parent="RightDriveCluster/GasButton" unique_id=1673381901]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 52.0
+offset_bottom = 52.0
+mouse_filter = 2
+texture = ExtResource("8_iconpedal")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BrakeButton" type="TouchScreenButton" parent="RightDriveCluster" unique_id=1807374501]
+position = Vector2(130, 200)
+scale = Vector2(1.3, 1.3)
+texture_normal = ExtResource("2_btncircle")
+texture_pressed = ExtResource("3_btncirclehl")
+action = "move_down"
+
+[node name="Icon" type="TextureRect" parent="RightDriveCluster/BrakeButton" unique_id=797002930]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 52.0
+offset_bottom = 52.0
+mouse_filter = 2
+texture = ExtResource("9_iconpedalbrake")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NitroButton" type="TouchScreenButton" parent="RightDriveCluster" unique_id=531548768]
+position = Vector2(250, 70)
+scale = Vector2(1.3, 1.3)
+texture_normal = ExtResource("2_btncircle")
+texture_pressed = ExtResource("3_btncirclehl")
+action = "sprint"
+
+[node name="Icon" type="TextureRect" parent="RightDriveCluster/NitroButton" unique_id=1272942786]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 52.0
+offset_bottom = 52.0
+mouse_filter = 2
+texture = ExtResource("10_iconburst")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HandbrakeButton" type="TouchScreenButton" parent="RightDriveCluster" unique_id=113317714]
+position = Vector2(140, 90)
+scale = Vector2(1.2, 1.2)
+texture_normal = ExtResource("2_btncircle")
+texture_pressed = ExtResource("3_btncirclehl")
+action = "jump"
+
+[node name="Icon" type="TextureRect" parent="RightDriveCluster/HandbrakeButton" unique_id=843501320]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 52.0
+offset_bottom = 52.0
+mouse_filter = 2
+texture = ExtResource("11_iconhand")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TopRightControls" type="Control" parent="." unique_id=1944964408]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -180.0
+offset_bottom = 120.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="HornButton" type="TouchScreenButton" parent="TopRightControls" unique_id=20823825]
+visible = false
+position = Vector2(20, 20)
+scale = Vector2(1.1, 1.1)
+texture_normal = ExtResource("2_btncircle")
+texture_pressed = ExtResource("3_btncirclehl")
+
+[node name="Icon" type="TextureRect" parent="TopRightControls/HornButton" unique_id=707084045]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 52.0
+offset_bottom = 52.0
+mouse_filter = 2
+texture = ExtResource("12_iconsound")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ExitButton" type="TouchScreenButton" parent="TopRightControls" unique_id=436492742]
+position = Vector2(100, 20)
+scale = Vector2(1.1, 1.1)
+texture_normal = ExtResource("2_btncircle")
+texture_pressed = ExtResource("3_btncirclehl")
+
+[node name="Icon" type="TextureRect" parent="TopRightControls/ExitButton" unique_id=1793994096]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 52.0
+offset_bottom = 52.0
+mouse_filter = 2
+texture = ExtResource("13_iconclose")
+expand_mode = 1
+stretch_mode = 5

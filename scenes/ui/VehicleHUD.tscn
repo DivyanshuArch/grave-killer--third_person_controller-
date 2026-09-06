@@ -1,0 +1,142 @@
+[gd_scene format=3 uid="uid://cab7cyqit1ev1"]
+
+[ext_resource type="Script" uid="uid://feh1leit1bde" path="res://scripts/ui/VehicleHUD.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cdtpkm3rf18yn" path="res://assets/kenney_ui-pack-adventure/Vector/button_red.svg" id="2_deili"]
+[ext_resource type="Texture2D" uid="uid://dqa5xlqic02mq" path="res://assets/kenney_ui-pack-adventure/Vector/progress_transparent.svg" id="3_g1uwl"]
+[ext_resource type="Texture2D" uid="uid://bd1qleotkryed" path="res://assets/kenney_ui-pack-adventure/Vector/progress_white.svg" id="4_g1uwl"]
+[ext_resource type="Texture2D" uid="uid://cetdxth16b6ra" path="res://assets/kenney_ui-pack-adventure/Vector/progress_blue.svg" id="5_2dykl"]
+[ext_resource type="PackedScene" uid="uid://ctp8qesm3xkj7" path="res://prefabs/ui/VehicleMobileControls.tscn" id="6_vmobile"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ib63k"]
+texture = ExtResource("2_deili")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_8offh"]
+texture = ExtResource("3_g1uwl")
+texture_margin_left = 5.0
+texture_margin_top = 5.0
+texture_margin_right = 5.0
+texture_margin_bottom = 5.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_oqbtd"]
+texture = ExtResource("4_g1uwl")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_my32k"]
+texture = ExtResource("5_2dykl")
+texture_margin_left = 10.0
+texture_margin_top = 10.0
+texture_margin_right = 10.0
+texture_margin_bottom = 10.0
+
+[node name="VehicleHUD" type="Control" unique_id=1349938289]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="DashboardPanel" type="PanelContainer" parent="." unique_id=268295748]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -140.0
+offset_right = 220.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_ib63k")
+
+[node name="Margin" type="MarginContainer" parent="DashboardPanel" unique_id=1031154457]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="DashboardPanel/Margin" unique_id=1872306768]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TopRow" type="HBoxContainer" parent="DashboardPanel/Margin/VBox" unique_id=1274547674]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SpeedLabel" type="Label" parent="DashboardPanel/Margin/VBox/TopRow" unique_id=54593584]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.9, 0.2, 1)
+theme_override_font_sizes/font_size = 22
+text = "0 KM/H"
+
+[node name="GearLabel" type="Label" parent="DashboardPanel/Margin/VBox/TopRow" unique_id=260196051]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "D (DRIVE)"
+
+[node name="HealthRow" type="HBoxContainer" parent="DashboardPanel/Margin/VBox" unique_id=1028399366]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HPTitle" type="Label" parent="DashboardPanel/Margin/VBox/HealthRow" unique_id=1019057468]
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "ARMOR:"
+
+[node name="HealthBar" type="ProgressBar" parent="DashboardPanel/Margin/VBox/HealthRow" unique_id=1754770535]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxTexture_8offh")
+theme_override_styles/fill = SubResource("StyleBoxTexture_oqbtd")
+value = 100.0
+show_percentage = false
+
+[node name="NitroRow" type="HBoxContainer" parent="DashboardPanel/Margin/VBox" unique_id=595756167]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NitroTitle" type="Label" parent="DashboardPanel/Margin/VBox/NitroRow" unique_id=1012621269]
+custom_minimum_size = Vector2(55, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "NITRO:"
+
+[node name="NitroBar" type="ProgressBar" parent="DashboardPanel/Margin/VBox/NitroRow" unique_id=856045252]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxTexture_8offh")
+theme_override_styles/fill = SubResource("StyleBoxTexture_my32k")
+value = 100.0
+show_percentage = false
+
+[node name="ControlsHint" type="Label" parent="DashboardPanel/Margin/VBox" unique_id=1462129755]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91172665, 0.54221416, 0.497221, 1)
+theme_override_font_sizes/font_size = 11
+text = "[E] Exit Vehicle  •  [Shift] Nitro Boost  •  [Space] Drift Handbrake  •  [H] Horn"
+horizontal_alignment = 1
+
+[node name="VehicleMobileControls" parent="." unique_id=1934473817 instance=ExtResource("6_vmobile")]
+visible = true
+layout_mode = 1

@@ -8,22 +8,97 @@
 
 config_version=5
 
+[Vertex_Studio]
+
+Shortcuts/Tools/Toggle_Brush=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Toggle Brush","events":Array[InputEvent]([Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":66,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]),"script":null)
+
+Shortcuts/Tools/Paint_Add=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Paint Add","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/Tools/Toggle_Eraser=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Toggle Eraser","events":Array[InputEvent]([Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":true,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":69,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]),"script":null)
+
+Shortcuts/Tools/Paint_Precision=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Paint Precision","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/Tools/Paint_Normals=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Paint Normals","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/Tools/Blur_Brush=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Blur Brush","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/Tools/Lasso_Selection=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Lasso Selection","events":Array[InputEvent]([Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":76,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]),"script":null)
+
+Shortcuts/Tools/Single_Selection=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Single Selection","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/Tools/Rectangle_Selection=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Rectangle Selection","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/Tools/Ellipse_Selection=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Ellipse Selection","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/Tools/Select_Linked=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Select Linked","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/Tools/Invert_Selection=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Invert Selection","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/Tools/Deselect=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Deselect","events":Array[InputEvent]([Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":true,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":76,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]),"script":null)
+
+Shortcuts/Actions/Fill_All_Or_Selection=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Fill All Or Selection","events":Array[InputEvent]([Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":71,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]),"script":null)
+
+Shortcuts/Actions/Erase_All=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Erase All","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/View/Toggle_Merge_Or_Split_Shared_Vertices=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Toggle Merge Or Split Shared Vertices","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/View/Show_Front_Verts_Only=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Show Front Verts Only","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/Material/Restore_Material=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Restore Material","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/Source_Mesh/Resync_Uvs=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Resync Uvs","events":Array[InputEvent]([]),"script":null)
+
+Shortcuts/Brush/Increase_Size=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Increase Size","events":Array[InputEvent]([Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":93,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]),"script":null)
+
+Shortcuts/Brush/Decrease_Size=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Decrease Size","events":Array[InputEvent]([Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":91,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]),"script":null)
+
+Shortcuts/Brush/Increase_Opacity=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Increase Opacity","events":Array[InputEvent]([Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":47,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]),"script":null)
+
+Shortcuts/Brush/Decrease_Opacity=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Decrease Opacity","events":Array[InputEvent]([Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":92,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]),"script":null)
+
+Shortcuts/Brush/Open_Tool_Popup=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Open Tool Popup","events":Array[InputEvent]([Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"command_or_control_autoremap":true,"alt_pressed":false,"shift_pressed":false,"pressed":false,"keycode":70,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]),"script":null)
+
+Shortcuts/Brush/Cycle_Swatch_Color=Object(Shortcut,"resource_local_to_scene":false,"resource_name":"Vertex Studio: Cycle Swatch Color","events":Array[InputEvent]([Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":16,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":88,"physical_keycode":0,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
+]),"script":null)
+
+
 [application]
 
-config/name="grave_killer"
+config/name="grave_killer_mobile"
+config/version="1.0.0"
 run/main_scene="res://scenes/ui/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
+
+[audio]
+
+buses/default_bus_layout="uid://b275xpry5k2n0"
+
+[autoload]
+
+SceneLoader="*res://scripts/managers/SceneLoader.gd"
+DebugMenu="*uid://cggqb75a8w8r"
 
 [display]
 
 window/size/mode=3
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/vsync/vsync_mode=0
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/proton_scatter/plugin.cfg")
+enabled=PackedStringArray("res://addons/asset_placer/plugin.cfg", "res://addons/debug_menu/plugin.cfg", "res://addons/vertex_studio/plugin.cfg")
 
 [filesystem]
 
@@ -32,6 +107,23 @@ import/blender/enabled=false
 [gui]
 
 theme/custom_font="uid://c5en0bon675lr"
+
+[importer_defaults]
+
+scene={
+"meshes/create_shadow_meshes": true,
+"meshes/ensure_tangents": true,
+"meshes/generate_lods": true,
+"meshes/light_baking": 1,
+"meshes/lightmap_texel_size": 0.2
+}
+wavefront_obj={
+"generate_lightmap_uv2": true,
+"generate_lightmap_uv2_texel_size": 0.2,
+"generate_lods": true,
+"generate_shadow_mesh": true,
+"generate_tangents": true
+}
 
 [input]
 
@@ -122,6 +214,15 @@ jump={
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":32,"key_label":0,"unicode":32,"location":0,"echo":false,"script":null)
 ]
 }
+heal_ability={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":86,"key_label":0,"unicode":118,"location":0,"echo":false,"script":null)
+]
+}
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
 
 [physics]
 
@@ -130,3 +231,6 @@ jump={
 [rendering]
 
 rendering_device/driver.windows="d3d12"
+renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
+occlusion_culling/use_occlusion_culling=true

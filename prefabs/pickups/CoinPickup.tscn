@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://qu5j5ajbu0to"]
+
+[ext_resource type="Script" path="res://scripts/pickups/CoinPickup.gd" id="1_coin"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_1"]
+radius = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.2
+bottom_radius = 0.2
+height = 0.08
+
+[node name="CoinPickup" type="Area3D"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_coin")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0)
+mesh = SubResource("CylinderMesh_1")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.84, 0, 1)
+light_energy = 1.8
+omni_range = 3.0

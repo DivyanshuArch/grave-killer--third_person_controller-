@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://dyu0qfnfsc441"]
+
+[ext_resource type="Script" path="res://ai/bosses/boss_reaper.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dmno3ubdui57c" path="res://assets/kenney_graveyard-kit_5.0/Models/GLB format/character-ghost.glb" id="2_model"]
+[ext_resource type="Script" path="res://scripts/HealthComponent.gd" id="3_health"]
+[ext_resource type="Script" path="res://scripts/HitboxComponent.gd" id="4_hitbox"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_reaper"]
+radius = 0.65
+height = 2.4
+
+[node name="BossReaper" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("1_script")
+boss_name = "Morrigan, Queen of Souls"
+boss_title = "SPECTRAL BANSHEE EMPRESS"
+boss_theme_color = Color(0.2, 0.95, 0.85, 1)
+
+[node name="character-ghost" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(-2.3, 0, -2.010724e-07, 0, 2.3, 0, 2.010724e-07, 0, -2.3, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("CapsuleShape3D_reaper")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("3_health")
+max_health = 420.0
+
+[node name="HitboxComponent" type="Area3D" parent="." node_paths=PackedStringArray("health_component")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("4_hitbox")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HitboxComponent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+shape = SubResource("CapsuleShape3D_reaper")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.8
+target_desired_distance = 1.2
+path_max_distance = 4.0

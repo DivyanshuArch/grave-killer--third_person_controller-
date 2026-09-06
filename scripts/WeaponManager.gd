@@ -373,7 +373,7 @@ func shoot() -> void:
 				# Spawn blood particles ONLY when hitting an enemy or zombie
 				spawn_blood_splatter(hit_pos, hit_norm)
 
-				var calc: Dictionary = upgrade_manager.calculate_hit_damage(current_weapon.damage) if upgrade_manager else {"damage": current_weapon.damage, "is_crit": false, "knockback": 1.0}
+				var calc: Dictionary = upgrade_manager.calculate_hit_damage(current_weapon.damage, gun_collider) if upgrade_manager else {"damage": current_weapon.damage, "is_crit": false, "knockback": 1.0}
 				var final_dmg: float = calc.damage * RunSettings.get_multipliers().get("player_dmg_mult", 1.0)
 				var is_crit: bool = calc.is_crit
 				var kb: float = calc.knockback

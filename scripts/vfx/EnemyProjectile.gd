@@ -102,11 +102,11 @@ func _on_area_entered(area: Area3D) -> void:
 func handle_impact(target: Node) -> void:
 	# Deal damage if valid target
 	if target is HitboxComponent:
-		target.take_damage(damage)
+		target.take_damage(damage, source_shooter)
 	elif target.has_method("take_damage"):
-		target.take_damage(damage)
+		target.take_damage(damage, source_shooter)
 	elif target.get_parent() and target.get_parent().has_method("take_damage"):
-		target.get_parent().take_damage(damage)
+		target.get_parent().take_damage(damage, source_shooter)
 
 	# Spawn impact effect
 	if impact_vfx:

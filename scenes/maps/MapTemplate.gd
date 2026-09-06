@@ -10,6 +10,8 @@ extends Node3D
 @export_group("Prefabs & Systems")
 @export var player_prefab: PackedScene = preload("res://player/player.tscn")
 @export var hud_scene: PackedScene = preload("res://scenes/ui/RogueliteHUD.tscn")
+@export var vehicle_hud_scene: PackedScene = preload("res://scenes/ui/VehicleHUD.tscn")
+@export var shop_ui_scene: PackedScene = preload("res://scenes/ui/ShopUI.tscn")
 @export var upgrade_ui_scene: PackedScene = preload("res://scenes/ui/UpgradeChoiceUI.tscn")
 @export var pause_menu_scene: PackedScene = preload("res://scenes/ui/PauseMenu.tscn")
 @export var game_over_scene: PackedScene = preload("res://scenes/ui/GameOverUI.tscn")
@@ -71,6 +73,14 @@ func _setup_roguelite_systems() -> void:
 	if hud_scene and not canvas.find_child("RogueliteHUD", true, false):
 		var hud = hud_scene.instantiate()
 		canvas.add_child(hud)
+
+	if vehicle_hud_scene and not canvas.find_child("VehicleHUD", true, false):
+		var veh_hud = vehicle_hud_scene.instantiate()
+		canvas.add_child(veh_hud)
+
+	if shop_ui_scene and not canvas.find_child("ShopUI", true, false):
+		var shop_ui = shop_ui_scene.instantiate()
+		canvas.add_child(shop_ui)
 
 	if upgrade_ui_scene and not canvas.find_child("UpgradeChoiceUI", true, false):
 		var up_ui = upgrade_ui_scene.instantiate()

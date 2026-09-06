@@ -1,7 +1,7 @@
 class_name GameOverUI
 extends Control
 
-@onready var title_label: Label = find_child("TitleLabel", true, false) as Label
+@onready var title_label: Control = find_child("TitleLabel", true, false) as Control
 @onready var time_label: Label = find_child("TimeSurvivedLabel", true, false) as Label
 @onready var kills_label: Label = find_child("KillsCountLabel", true, false) as Label
 @onready var level_label: Label = find_child("FinalLevelLabel", true, false) as Label
@@ -23,11 +23,17 @@ func _ready() -> void:
 func show_game_over(is_victory: bool, stats: Dictionary) -> void:
 	if title_label:
 		if is_victory:
-			title_label.text = "★ VICTORY! HORDE SURVIVED ★"
-			title_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
+			if title_label is RichTextLabel:
+				title_label.text = "[center][img width=24 height=24]res://assets/icons/ui/star.svg[/img] VICTORY! HORDE SURVIVED [img width=24 height=24]res://assets/icons/ui/star.svg[/img][/center]"
+			else:
+				title_label.text = "VICTORY! HORDE SURVIVED"
+			title_label.add_theme_color_override("font_color" if title_label is Label else "default_color", Color(1.0, 0.85, 0.2))
 		else:
-			title_label.text = "☠ YOU Died ☠"
-			title_label.add_theme_color_override("font_color", Color(0.95, 0.25, 0.25))
+			if title_label is RichTextLabel:
+				title_label.text = "[center][img width=24 height=24]res://assets/icons/ui/skull.svg[/img] YOU DIED [img width=24 height=24]res://assets/icons/ui/skull.svg[/img][/center]"
+			else:
+				title_label.text = "YOU DIED"
+			title_label.add_theme_color_override("font_color" if title_label is Label else "default_color", Color(0.95, 0.25, 0.25))
 
 	var time_sec = stats.get("time_survived", 0.0)
 	var mins = int(time_sec / 60.0)
@@ -54,7 +60,7 @@ func _on_restart_pressed() -> void:
 		gm.restart_run()
 	else:
 		get_tree().paused = false
-		get_tree().reload_current_scene()
+		SceneLoader.reload_current_scene()
 
 
 func _on_menu_pressed() -> void:
@@ -63,4 +69,4 @@ func _on_menu_pressed() -> void:
 		gm.return_to_main_menu()
 	else:
 		get_tree().paused = false
-		get_tree().change_scene_to_file("res://scenes/ui/MainMenu.tscn")
+		SceneLoader.load_scene("res://scenes/ui/MainMenu.tscn")

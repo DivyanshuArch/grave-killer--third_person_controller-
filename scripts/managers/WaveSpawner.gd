@@ -1,16 +1,31 @@
 class_name WaveSpawner
 extends Node
 
+@export_group("Standard & Elite Enemy Prefabs")
 @export var zombie_scene: PackedScene = preload("res://ai/zombie_ai.tscn")
+@export var runner_scene: PackedScene = preload("res://ai/runner_ai.tscn")
 @export var ghost_scene: PackedScene = preload("res://ai/ghost_ai.tscn")
 @export var shooter_scene: PackedScene = preload("res://ai/shooter_ai.tscn")
+@export var gunner_scene: PackedScene = preload("res://ai/gunner_ai.tscn")
+@export var scout_scene: PackedScene = preload("res://ai/scout_ai.tscn")
+@export var knight_scene: PackedScene = preload("res://ai/knight_ai.tscn")
+@export var necromancer_scene: PackedScene = preload("res://ai/necromancer_ai.tscn")
+@export var bomber_scene: PackedScene = preload("res://ai/bomber_ai.tscn")
 @export var vampire_scene: PackedScene = preload("res://ai/vampire_ai.tscn")
+
+@export_group("Boss Prefabs")
+@export var boss_necromancer_scene: PackedScene = preload("res://ai/bosses/boss_necromancer.tscn")
+@export var boss_warlord_scene: PackedScene = preload("res://ai/bosses/boss_warlord.tscn")
+@export var boss_vampire_scene: PackedScene = preload("res://ai/bosses/boss_vampire.tscn")
+@export var boss_reaper_scene: PackedScene = preload("res://ai/bosses/boss_reaper.tscn")
+
+@export_group("Pickups & VFX")
 @export var special_powerup_prefab: PackedScene = preload("res://prefabs/pickups/SpecialPowerup.tscn")
 
 # Spawning parameters
-@export var max_active_enemies: int = 28
+@export var max_active_enemies: int = 32
 @export var spawn_radius_min: float = 9.5
-@export var spawn_radius_max: float = 17.0
+@export var spawn_radius_max: float = 17.5
 @export var despawn_distance: float = 28.0
 @export var is_spawning_enabled: bool = true
 
@@ -21,8 +36,9 @@ var time_elapsed: float = 0.0
 var target_player: Node3D = null
 
 # Dynamic Event Timers
-var next_swarm_time: float = 75.0
-var next_boss_time: float = 135.0
+var next_swarm_time: float = 65.0
+var next_boss_time: float = 120.0
+var boss_encounter_index: int = 0
 
 var tracked_enemies: Array[AIAgent] = []
 
@@ -45,16 +61,16 @@ func _process(delta: float) -> void:
 	var minutes = time_elapsed / 60.0
 	
 	# Difficulty scaled interval & active cap
-	var base_interval = clampf(2.8 - (minutes * 0.25), 1.1, 2.8) * diff_data.get("spawn_interval_mult", 1.0)
+	var base_interval = clampf(2.8 - (minutes * 0.22), 0.9, 2.8) * diff_data.get("spawn_interval_mult", 1.0)
 	current_spawn_interval = base_interval
-	var active_limit = clampi(int((10 + (minutes * 3.5)) * diff_data.get("enemy_cap_mult", 1.0)), 8, int(max_active_enemies * diff_data.get("enemy_cap_mult", 1.0)))
+	var active_limit = clampi(int((12 + (minutes * 4.0)) * diff_data.get("enemy_cap_mult", 1.0)), 10, int(max_active_enemies * diff_data.get("enemy_cap_mult", 1.0)))
 
 	# 1. Dynamic Horde Swarm Event Check
 	if time_elapsed >= next_swarm_time:
-		next_swarm_time += randf_range(80.0, 100.0)
+		next_swarm_time += randf_range(75.0, 95.0)
 		_trigger_swarm_event(minutes)
 
-	# 2. Dynamic Elite Mini-Boss Event Check
+	# 2. Dynamic Boss Event Check
 	if time_elapsed >= next_boss_time:
 		next_boss_time += randf_range(130.0, 160.0)
 		_trigger_boss_event(minutes)
@@ -90,69 +106,72 @@ func _clean_tracked_enemies() -> void:
 
 func _trigger_swarm_event(minutes: float) -> void:
 	var hud = get_tree().root.find_child("RogueliteHUD", true, false)
-	if hud and hud.has_method("show_event_banner"):
-		hud.show_event_banner("⚠️ HORDE SURGE DETECTED • SWARM RUSHING!", Color(1.0, 0.4, 0.2))
+	var roll = randf()
+	var swarm_scene = runner_scene if roll < 0.4 else (bomber_scene if roll < 0.65 else zombie_scene)
+	var banner_title = ":warning: INFECTED RUNNER HORDE DETECTED • SURVIVE!" if swarm_scene == runner_scene else (":bomb: VOLATILE BOMBER INVASION • WATCH OUT!" if swarm_scene == bomber_scene else ":warning: UNDEAD SWARM RUSHING!")
+	var banner_color = Color(1.0, 0.35, 0.2) if swarm_scene != bomber_scene else Color(1.0, 0.2, 0.2)
 
-	var swarm_count = clampi(8 + int(minutes * 3), 8, 16)
+	if hud and hud.has_method("show_event_banner"):
+		hud.show_event_banner(banner_title, banner_color)
+
+	var swarm_count = clampi(8 + int(minutes * 3), 8, 18)
 	for i in range(swarm_count):
 		var ang = randf_range(0, TAU)
 		var rad = randf_range(spawn_radius_min, spawn_radius_max)
 		var spawn_pos = target_player.global_position + Vector3(sin(ang) * rad, 0.2, cos(ang) * rad)
 		
-		var enemy_inst = zombie_scene.instantiate() as AIAgent
+		var enemy_inst = swarm_scene.instantiate() as AIAgent
 		if enemy_inst:
 			get_parent().add_child(enemy_inst)
 			enemy_inst.global_position = spawn_pos
-			enemy_inst.walk_speed *= 1.4
-			enemy_inst.sprint_speed *= 1.4
-			enemy_inst.scale = Vector3(0.85, 0.85, 0.85)
+			enemy_inst.walk_speed *= 1.3
+			enemy_inst.sprint_speed *= 1.3
 			
 			var hc = enemy_inst.find_child("HealthComponent", true, false) as HealthComponent
 			if hc:
-				hc.max_health *= 0.6
+				hc.max_health *= 0.65
 				hc.current_health = hc.max_health
 				
 			tracked_enemies.append(enemy_inst)
 
 
 func _trigger_boss_event(minutes: float) -> void:
-	var hud = get_tree().root.find_child("RogueliteHUD", true, false)
-	if hud and hud.has_method("show_event_banner"):
-		hud.show_event_banner("👑 DREAD LORD ELITE SPAWNED • DEFEAT FOR TREASURE!", Color(0.95, 0.3, 1.0), 4.0)
+	var boss_scenes: Array[PackedScene] = [
+		boss_necromancer_scene,
+		boss_warlord_scene,
+		boss_vampire_scene,
+		boss_reaper_scene
+	]
+	
+	# Select boss
+	var chosen_boss_scene = boss_scenes[boss_encounter_index % boss_scenes.size()]
+	boss_encounter_index += 1
 
 	var ang = randf_range(0, TAU)
-	var spawn_pos = target_player.global_position + Vector3(sin(ang) * 12.0, 0.5, cos(ang) * 12.0)
+	var spawn_pos = target_player.global_position + Vector3(sin(ang) * 13.0, 0.5, cos(ang) * 13.0)
 	
-	# Roll boss type
-	var boss_scene: PackedScene = vampire_scene if randf() < 0.5 else zombie_scene
-	var boss = boss_scene.instantiate() as AIAgent
+	var boss = chosen_boss_scene.instantiate() as BossBaseAI
 	if boss:
 		get_parent().add_child(boss)
 		boss.global_position = spawn_pos
-		boss.scale = Vector3(2.0, 2.0, 2.0)
-		boss.base_xp_value = 100
 		
-		# Boss aura light
-		var boss_light = OmniLight3D.new()
-		boss_light.light_color = Color(0.9, 0.2, 1.0)
-		boss_light.light_energy = 3.0
-		boss_light.omni_range = 6.0
-		boss.add_child(boss_light)
+		var diff = RunSettings.get_multipliers()
+		var hp_scaler = (1.0 + (minutes * 0.18)) * diff.get("hp_mult", 1.0)
 		
 		var hc = boss.find_child("HealthComponent", true, false) as HealthComponent
 		if hc:
-			hc.max_health = (180.0 + minutes * 50.0) * RunSettings.get_multipliers().get("hp_mult", 1.0)
+			hc.max_health *= hp_scaler
 			hc.current_health = hc.max_health
 			hc.died.connect(func(): _on_boss_killed(boss.global_position))
 			
 		tracked_enemies.append(boss)
 
+		var hud = get_tree().root.find_child("RogueliteHUD", true, false)
+		if hud and hud.has_method("show_event_banner"):
+			hud.show_event_banner(":crown: %s ARRIVED • DEFEAT FOR TREASURE!" % boss.boss_name.to_upper(), boss.boss_theme_color, 4.5)
+
 
 func _on_boss_killed(pos: Vector3) -> void:
-	var hud = get_tree().root.find_child("RogueliteHUD", true, false)
-	if hud and hud.has_method("show_event_banner"):
-		hud.show_event_banner("⭐ ELITE VANQUISHED • TREASURE CLAIMED!", Color(1.0, 0.88, 0.25))
-
 	# Guaranteed Special Powerup Drop
 	if special_powerup_prefab:
 		var p = special_powerup_prefab.instantiate() as SpecialPowerup
@@ -171,7 +190,7 @@ func _stream_distant_enemies() -> void:
 	var move_dir = p_vel.normalized() if p_vel.length_squared() > 1.0 else Vector3.ZERO
 	
 	for enemy in tracked_enemies:
-		if is_instance_valid(enemy) and not enemy.is_dead:
+		if is_instance_valid(enemy) and not enemy.is_dead and not enemy.is_in_group("boss"):
 			var d = enemy.global_position.distance_to(p_pos)
 			if d > despawn_distance:
 				var new_pos = _calculate_spawn_position(move_dir)
@@ -203,7 +222,7 @@ func _calculate_spawn_position(move_dir: Vector3) -> Vector3:
 	return target_pt
 
 
-func _spawn_enemy_burst(minutes: float, active_limit: int = 28) -> void:
+func _spawn_enemy_burst(minutes: float, active_limit: int = 32) -> void:
 	var remaining_slots = active_limit - tracked_enemies.size()
 	if remaining_slots <= 0:
 		return
@@ -225,32 +244,61 @@ func _spawn_single_enemy(minutes: float, move_dir: Vector3) -> void:
 	var roll = randf()
 	
 	if minutes < 1.5:
-		scene_to_spawn = ghost_scene if roll < 0.15 else zombie_scene
-	elif minutes < 3.5:
-		if roll < 0.30:
-			scene_to_spawn = ghost_scene
-		elif roll < 0.45:
-			scene_to_spawn = shooter_scene
-		else:
+		# Early Game: Shambler Zombies, Fast Runners, occasional Ghost or Scout
+		if roll < 0.45:
 			scene_to_spawn = zombie_scene
-	elif minutes < 6.0:
-		if roll < 0.25:
-			scene_to_spawn = ghost_scene
-		elif roll < 0.50:
-			scene_to_spawn = shooter_scene
-		elif roll < 0.65:
-			scene_to_spawn = vampire_scene
-		else:
-			scene_to_spawn = zombie_scene
-	else:
-		if roll < 0.25:
-			scene_to_spawn = zombie_scene
-		elif roll < 0.45:
-			scene_to_spawn = ghost_scene
 		elif roll < 0.70:
-			scene_to_spawn = shooter_scene
+			scene_to_spawn = runner_scene
+		elif roll < 0.85:
+			scene_to_spawn = scout_scene
 		else:
+			scene_to_spawn = ghost_scene
+	elif minutes < 3.5:
+		# Mid-Early Game: Adding Shooters, Gunners, Bombers
+		if roll < 0.25:
+			scene_to_spawn = zombie_scene
+		elif roll < 0.40:
+			scene_to_spawn = runner_scene
+		elif roll < 0.55:
+			scene_to_spawn = shooter_scene
+		elif roll < 0.70:
+			scene_to_spawn = gunner_scene
+		elif roll < 0.85:
+			scene_to_spawn = scout_scene
+		else:
+			scene_to_spawn = bomber_scene
+	elif minutes < 6.0:
+		# Mid Game: Knights, Vampires, Necromancers appear
+		if roll < 0.15:
+			scene_to_spawn = runner_scene
+		elif roll < 0.30:
+			scene_to_spawn = gunner_scene
+		elif roll < 0.45:
+			scene_to_spawn = knight_scene
+		elif roll < 0.60:
+			scene_to_spawn = bomber_scene
+		elif roll < 0.75:
 			scene_to_spawn = vampire_scene
+		elif roll < 0.88:
+			scene_to_spawn = necromancer_scene
+		else:
+			scene_to_spawn = ghost_scene
+	else:
+		# Late Game (Full Chaos): High tier elite mixtures
+		if roll < 0.15:
+			scene_to_spawn = knight_scene
+		elif roll < 0.30:
+			scene_to_spawn = necromancer_scene
+		elif roll < 0.45:
+			scene_to_spawn = vampire_scene
+		elif roll < 0.60:
+			scene_to_spawn = gunner_scene
+		elif roll < 0.75:
+			scene_to_spawn = bomber_scene
+		elif roll < 0.88:
+			scene_to_spawn = scout_scene
+		else:
+			scene_to_spawn = runner_scene
 
 	if not scene_to_spawn:
 		return

@@ -10,7 +10,7 @@ static var global_player: CharacterBody3D = null
 @export var bob_amplitude: float = 0.08
 @export var bob_frequency: float = 3.0
 @export var pickup_sound: AudioStream = preload("res://assets/audio/ui/pickup_ammo.wav")
-@export var lifespan: float = 5.0
+@export var lifespan: float = 6.0
 @export var enable_despawn: bool = true
 
 var initial_y: float = 0.0
@@ -19,8 +19,8 @@ var is_collected: bool = false
 var respawn_timer: float = 0.0
 
 var current_speed: float = 0.0
-var max_speed: float = 20.0
-var acceleration: float = 38.0
+var max_speed: float = 22.0
+var acceleration: float = 42.0
 var is_flying: bool = false
 var pop_velocity: Vector3 = Vector3.ZERO
 
@@ -61,18 +61,20 @@ func _process(delta: float) -> void:
 			pop_velocity = Vector3.ZERO
 
 	if not is_flying:
-		# 5-second despawn handling for uncollected drops
+		# Despawn handling for uncollected drops
 		if enable_despawn and respawn_time <= 0.0:
 			if time_passed >= lifespan:
 				queue_free()
 				return
 			elif time_passed >= lifespan - 1.5:
-				visual_node.visible = fmod(time_passed, 0.2) > 0.1
+				var is_vis = fmod(time_passed, 0.2) > 0.1
+				visual_node.visible = is_vis
 				if light:
-					light.visible = visual_node.visible
+					light.visible = is_vis
 
 		if pop_velocity == Vector3.ZERO:
-			visual_node.position.y = initial_y + sin(time_passed * bob_frequency) * bob_amplitude
+			global_position.y = initial_y + sin(time_passed * bob_frequency) * bob_amplitude
+
 		if global_player and is_instance_valid(global_player):
 			var magnet_rad: float = 4.5
 			var up_mgr = global_player.find_child("UpgradeManager", true, false)
@@ -95,7 +97,7 @@ func _process(delta: float) -> void:
 		current_speed = minf(current_speed + acceleration * delta, max_speed)
 		global_position += dir * current_speed * delta
 		
-		if dist < 0.7:
+		if dist < 0.75:
 			_try_collect(global_player)
 
 
@@ -135,26 +137,14 @@ func _try_collect(node: Node) -> void:
 		
 		# Play Pickup Chime
 		if pickup_sound:
-			var audio := AudioStreamPlayer3D.new()
+			var audio := AudioStreamPlayer.new()
 			audio.stream = pickup_sound
-			audio.max_distance = 30.0
-			audio.unit_size = 8.0
+			audio.pitch_scale = randf_range(1.15, 1.35)
 			get_tree().root.add_child(audio)
-			audio.global_position = global_position
 			audio.play()
 			audio.finished.connect(audio.queue_free)
 
-		# Floating text popup
-		var dmg_num_prefab = preload("res://prefabs/ui/DamageNumber3D.tscn")
-		if dmg_num_prefab:
-			var dmg_lbl = dmg_num_prefab.instantiate() as DamageNumber3D
-			if dmg_lbl:
-				get_tree().root.add_child(dmg_lbl)
-				dmg_lbl.global_position = global_position + Vector3(0, 1.0, 0)
-				dmg_lbl.text = "+%d AMMO" % added
-				dmg_lbl.modulate = Color(0.2, 0.7, 1.0)
-
-		# Notify HUD if present
+		# Notify 2D Gun HUD
 		var root_player = weapon_manager.get_parent()
 		if root_player:
 			var hud = root_player.find_child("GunHUD", true, false)
@@ -171,6 +161,10 @@ func _try_collect(node: Node) -> void:
 				collision_shape.set_deferred("disabled", true)
 		else:
 			queue_free()
+	else:
+		# Ammo already full, stop flying so it doesn't float over player
+		is_flying = false
+		current_speed = 0.0
 
 
 func respawn() -> void:
@@ -178,7 +172,9 @@ func respawn() -> void:
 	is_flying = false
 	current_speed = 0.0
 	visual_node.visible = true
+	visual_node.scale = Vector3.ONE
 	if light:
 		light.visible = true
+		light.light_energy = 1.0
 	if collision_shape:
 		collision_shape.set_deferred("disabled", false)

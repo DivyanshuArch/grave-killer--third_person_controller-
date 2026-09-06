@@ -1,0 +1,222 @@
+[gd_scene format=3 uid="uid://bkljnqqfcvloc"]
+
+[ext_resource type="Script" uid="uid://cthnxxklctesf" path="res://scripts/ui/MobileControls.gd" id="1_mctrl"]
+[ext_resource type="Script" uid="uid://cc3st7daitado" path="res://scripts/ui/VirtualJoystick.gd" id="2_vjoystick"]
+[ext_resource type="Texture2D" uid="uid://cu4biu6e7yjws" path="res://assets/mobile-controls-ui/Vector/Style A/button_circle.svg" id="3_btncircle"]
+[ext_resource type="Texture2D" uid="uid://e4i7jwwcprth" path="res://assets/mobile-controls-ui/Vector/Highlights A/button_circle_highlight.svg" id="4_btncirclehl"]
+[ext_resource type="Texture2D" uid="uid://dklsfeib8ilop" path="res://assets/mobile-controls-ui/Vector/Icons/icon_fire.svg" id="5_iconfire"]
+[ext_resource type="Texture2D" uid="uid://3u8o1dmx8gxw" path="res://assets/mobile-controls-ui/Vector/Icons/icon_crosshair.svg" id="6_iconaim"]
+[ext_resource type="Texture2D" uid="uid://bw47hvtt1crx2" path="res://assets/mobile-controls-ui/Vector/Icons/icon_jump.svg" id="7_iconjump"]
+[ext_resource type="Texture2D" uid="uid://crlk5iutbqhta" path="res://assets/mobile-controls-ui/Vector/Icons/icon_arrow_rotate.svg" id="8_iconreload"]
+[ext_resource type="Texture2D" uid="uid://dqstad25ma0fv" path="res://assets/mobile-controls-ui/Vector/Icons/icon_burst.svg" id="9_iconsprint"]
+[ext_resource type="Texture2D" uid="uid://0xamhy8c65fg" path="res://assets/icons/ui/plus.svg" id="10_iconheal"]
+[ext_resource type="Texture2D" uid="uid://dmrkc5361e64j" path="res://assets/mobile-controls-ui/Vector/Icons/icon_sword.svg" id="11_iconsword"]
+[ext_resource type="Texture2D" uid="uid://ddxk06b2euryl" path="res://assets/mobile-controls-ui/Vector/Icons/icon_pause.svg" id="12_iconpause"]
+[ext_resource type="Texture2D" uid="uid://cb8w2es14frj2" path="res://assets/mobile-controls-ui/Vector/Icons/icon_steering_wheel.svg" id="13_iconwheel"]
+
+[node name="MobileControls" type="Control" unique_id=1688285102]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_mctrl")
+
+[node name="VirtualJoystick" type="Control" parent="." unique_id=816855459]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 35.0
+offset_top = -215.0
+offset_right = 215.0
+offset_bottom = -35.0
+grow_vertical = 0
+script = ExtResource("2_vjoystick")
+
+[node name="EnterVehicleButton" type="TouchScreenButton" parent="." unique_id=1765357060]
+visible = false
+position = Vector2(720, 280)
+scale = Vector2(1.65, 1.65)
+texture_normal = ExtResource("3_btncircle")
+texture_pressed = ExtResource("4_btncirclehl")
+
+[node name="Icon" type="TextureRect" parent="EnterVehicleButton" unique_id=1737873192]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 52.0
+offset_bottom = 52.0
+mouse_filter = 2
+texture = ExtResource("13_iconwheel")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Label" type="Label" parent="EnterVehicleButton" unique_id=595497910]
+offset_left = -30.0
+offset_top = 60.0
+offset_right = 94.0
+offset_bottom = 80.0
+theme_override_colors/font_color = Color(1, 0.9, 0.2, 1)
+theme_override_font_sizes/font_size = 11
+text = "ENTER VEHICLE"
+horizontal_alignment = 1
+
+[node name="RightControls" type="Control" parent="." unique_id=1492309733]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -400.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="FireButton" type="TouchScreenButton" parent="RightControls" unique_id=569491722]
+position = Vector2(250, 230)
+scale = Vector2(1.5, 1.5)
+texture_normal = ExtResource("3_btncircle")
+texture_pressed = ExtResource("4_btncirclehl")
+action = "shoot"
+
+[node name="Icon" type="TextureRect" parent="RightControls/FireButton" unique_id=1722078668]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 52.0
+offset_bottom = 52.0
+mouse_filter = 2
+texture = ExtResource("5_iconfire")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AimButton" type="TouchScreenButton" parent="RightControls" unique_id=859358473]
+position = Vector2(160, 250)
+scale = Vector2(1.15, 1.15)
+texture_normal = ExtResource("3_btncircle")
+texture_pressed = ExtResource("4_btncirclehl")
+action = "aim"
+
+[node name="Icon" type="TextureRect" parent="RightControls/AimButton" unique_id=719960049]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 50.0
+offset_bottom = 50.0
+mouse_filter = 2
+texture = ExtResource("6_iconaim")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="JumpButton" type="TouchScreenButton" parent="RightControls" unique_id=1102700212]
+position = Vector2(265, 130)
+scale = Vector2(1.25, 1.25)
+texture_normal = ExtResource("3_btncircle")
+texture_pressed = ExtResource("4_btncirclehl")
+action = "jump"
+
+[node name="Icon" type="TextureRect" parent="RightControls/JumpButton" unique_id=1590650845]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 50.0
+offset_bottom = 50.0
+mouse_filter = 2
+texture = ExtResource("7_iconjump")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ReloadButton" type="TouchScreenButton" parent="RightControls" unique_id=1484740818]
+position = Vector2(170, 160)
+scale = Vector2(1.15, 1.15)
+texture_normal = ExtResource("3_btncircle")
+texture_pressed = ExtResource("4_btncirclehl")
+action = "reload"
+
+[node name="Icon" type="TextureRect" parent="RightControls/ReloadButton" unique_id=333819023]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 50.0
+offset_bottom = 50.0
+mouse_filter = 2
+texture = ExtResource("8_iconreload")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SprintButton" type="TouchScreenButton" parent="RightControls" unique_id=183042681]
+position = Vector2(80, 270)
+scale = Vector2(1.1, 1.1)
+texture_normal = ExtResource("3_btncircle")
+texture_pressed = ExtResource("4_btncirclehl")
+action = "sprint"
+
+[node name="Icon" type="TextureRect" parent="RightControls/SprintButton" unique_id=650506463]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 50.0
+offset_bottom = 50.0
+mouse_filter = 2
+texture = ExtResource("9_iconsprint")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HealButton" type="TouchScreenButton" parent="RightControls" unique_id=871003772]
+position = Vector2(90, 180)
+scale = Vector2(1.1, 1.1)
+texture_normal = ExtResource("3_btncircle")
+texture_pressed = ExtResource("4_btncirclehl")
+action = "heal_ability"
+
+[node name="Icon" type="TextureRect" parent="RightControls/HealButton" unique_id=821748133]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 50.0
+offset_bottom = 50.0
+mouse_filter = 2
+texture = ExtResource("10_iconheal")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="WeaponSwitchButton" type="TouchScreenButton" parent="RightControls" unique_id=1700226286]
+position = Vector2(185, 75)
+scale = Vector2(1.15, 1.15)
+texture_normal = ExtResource("3_btncircle")
+texture_pressed = ExtResource("4_btncirclehl")
+action = "next_weapon"
+
+[node name="Icon" type="TextureRect" parent="RightControls/WeaponSwitchButton" unique_id=1480441616]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 50.0
+offset_bottom = 50.0
+mouse_filter = 2
+texture = ExtResource("11_iconsword")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TopRightControls" type="Control" parent="." unique_id=1211239803]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -100.0
+offset_bottom = 100.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="PauseButton" type="TouchScreenButton" parent="TopRightControls" unique_id=17836544]
+position = Vector2(25, 20)
+texture_normal = ExtResource("3_btncircle")
+texture_pressed = ExtResource("4_btncirclehl")
+action = "ui_cancel"
+
+[node name="Icon" type="TextureRect" parent="TopRightControls/PauseButton" unique_id=726673666]
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 50.0
+offset_bottom = 50.0
+mouse_filter = 2
+texture = ExtResource("12_iconpause")
+expand_mode = 1
+stretch_mode = 5
